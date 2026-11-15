@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants.dart';
 import '../../core/matching.dart';
 import '../../models/client.dart';
@@ -411,6 +411,43 @@ class _MiniChip extends StatelessWidget {
   }
 }
 
+Future<void> _sharePropertyDetails(BuildContext context, Property property) async {
+  final buffer = StringBuffer();
+  buffer.writeln('Property: ${property.name}');
+  buffer.writeln('Purpose: ${property.purpose}');
+  buffer.writeln('Type: ${property.type}');
+  buffer.writeln('Bedrooms: ${property.resolvedBedrooms}');
+  buffer.writeln('Area: ${property.areaLabel}');
+  buffer.writeln('Price: ${property.priceLabel}');
+  if (property.location.isNotEmpty) {
+    buffer.writeln('Location: ${property.location}');
+  }
+  buffer.writeln('Status: ${property.status}');
+  if (property.ownerName.isNotEmpty) {
+    buffer.writeln('Owner: ${property.ownerName}');
+  }
+  if (property.ownerPhone.isNotEmpty) {
+    buffer.writeln('Owner Phone: ${property.ownerPhone}');
+  }
+  if (property.brokerName.isNotEmpty) {
+    buffer.writeln('Broker: ${property.brokerName}');
+  }
+  if (property.brokerPhone.isNotEmpty) {
+    buffer.writeln('Broker Phone: ${property.brokerPhone}');
+  }
+
+  final text = buffer.toString();
+  final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
+  if (await canLaunchUrl(uri)) {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } else {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open share dialog')),
+      );
+    }
+  }
+}
 class _MatchSheet extends StatelessWidget {
   const _MatchSheet({required this.client, required this.matches});
 
@@ -471,7 +508,17 @@ class _MatchSheet extends StatelessWidget {
                       subtitle: Text(
                         '${property.type} · ${property.priceLabel}',
                       ),
-                      trailing: StatusChip(status: property.status),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.share_outlined, size: 18),
+                            tooltip: 'Share property details',
+                            onPressed: () => _sharePropertyDetails(context, property),
+                          ),
+                          StatusChip(status: property.status),
+                        ],
+                      ),
                     );
                   },
                 ),

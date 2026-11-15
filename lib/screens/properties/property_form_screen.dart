@@ -31,6 +31,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   final _ownerNameController = TextEditingController();
   final _ownerPhoneController = TextEditingController();
   final _ownerConditionController = TextEditingController();
+  final _brokerNameController = TextEditingController();
+  final _brokerPhoneController = TextEditingController();
 
   late String _purpose = PropertyPurpose.rent;
   late String _type = PropertyType.values.first;
@@ -61,6 +63,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     _ownerNameController.text = property.ownerName;
     _ownerPhoneController.text = property.ownerPhone;
     _ownerConditionController.text = property.ownerCondition;
+    _brokerNameController.text = property.brokerName;
+    _brokerPhoneController.text = property.brokerPhone;
 
     _purpose = property.purpose.isEmpty ? PropertyPurpose.rent : property.purpose;
     _type = property.type.isEmpty ? PropertyType.values.first : property.type;
@@ -86,6 +90,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     _ownerNameController.dispose();
     _ownerPhoneController.dispose();
     _ownerConditionController.dispose();
+    _brokerNameController.dispose();
+    _brokerPhoneController.dispose();
     super.dispose();
   }
 
@@ -120,6 +126,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       ownerName: _ownerNameController.text.trim(),
       ownerPhone: _ownerPhoneController.text.trim(),
       ownerCondition: _ownerConditionController.text.trim(),
+      brokerName: _brokerNameController.text.trim(),
+      brokerPhone: _brokerPhoneController.text.trim(),
     );
 
     try {
@@ -390,6 +398,32 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                 hintText: 'e.g. Tenant must have references',
                 alignLabelWithHint: true,
               ),
+            ),
+            const SizedBox(height: 24),
+            _SectionLabel('Broker'),
+            TextFormField(
+              controller: _brokerNameController,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Broker name',
+                prefixIcon: Icon(Icons.person_outline),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _brokerPhoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Broker phone',
+                prefixIcon: Icon(Icons.phone_outlined),
+              ),
+              validator: (value) {
+                final phone = value?.trim() ?? '';
+                if (phone.isEmpty) return null;
+                final digits = phone.replaceAll(RegExp(r'[^\d]'), '');
+                if (digits.length < 7) return 'Enter a valid phone number';
+                return null;
+              },
             ),
             const SizedBox(height: 28),
             FilledButton(

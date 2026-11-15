@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/property.dart';
 import '../../widgets/status_chip.dart';
@@ -15,7 +16,16 @@ class PropertyDetailScreen extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Property details')),
+      appBar: AppBar(
+        title: const Text('Property details'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_outlined),
+            tooltip: 'Share',
+            onPressed: () => _shareProperty(context, property),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -89,9 +99,55 @@ class PropertyDetailScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          _Section(
+            title: 'Broker',
+            children: [
+              _Row(label: 'Name', value: property.brokerName.isEmpty ? '—' : property.brokerName),
+              _Row(label: 'Phone', value: property.brokerPhone.isEmpty ? '—' : property.brokerPhone),
+            ],
+          ),
         ],
       ),
     );
+  }
+}
+
+Future<void> _shareProperty(BuildContext context, Property property) async {
+  final buffer = StringBuffer();
+  buffer.writeln('Property: ${property.name}');
+  buffer.writeln('Purpose: ${property.purpose}');
+  buffer.writeln('Type: ${property.type}');
+  buffer.writeln('Bedrooms: ${property.resolvedBedrooms}');
+  buffer.writeln('Area: ${property.areaLabel}');
+  buffer.writeln('Price: ${property.priceLabel}');
+  if (property.location.isNotEmpty) {
+    buffer.writeln('Location: ${property.location}');
+  }
+  buffer.writeln('Status: ${property.status}');
+  if (property.ownerName.isNotEmpty) {
+    buffer.writeln('Owner: ${property.ownerName}');
+  }
+  if (property.ownerPhone.isNotEmpty) {
+    buffer.writeln('Owner Phone: ${property.ownerPhone}');
+  }
+  if (property.brokerName.isNotEmpty) {
+    buffer.writeln('Broker: ${property.brokerName}');
+  }
+  if (property.brokerPhone.isNotEmpty) {
+    buffer.writeln('Broker Phone: ${property.brokerPhone}');
+  }
+
+  final text = buffer.toString();
+  final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
+  if (await canLaunchUrl(uri)) {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } else {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open share dialog')),
+      );
+    }
   }
 }
 

@@ -36,6 +36,8 @@ class Property {
     required this.ownerPhone,
     this.ownerCondition = '',
     this.ownerId,
+    this.brokerName = '',
+    this.brokerPhone = '',
   });
 
   final String? id;
@@ -65,6 +67,8 @@ class Property {
   final String ownerPhone;
   final String ownerCondition;
   final String? ownerId;
+  final String brokerName;
+  final String brokerPhone;
 
   /// The bedroom description, resolving the `Custom` case.
   String get resolvedBedrooms =>
@@ -113,6 +117,8 @@ class Property {
       ownerPhone: data['ownerPhone'] as String? ?? '',
       ownerCondition: data['ownerCondition'] as String? ?? '',
       ownerId: data['ownerId'] as String?,
+      brokerName: data['brokerName'] as String? ?? '',
+      brokerPhone: data['brokerPhone'] as String? ?? '',
     );
   }
 
@@ -132,6 +138,8 @@ class Property {
         'ownerPhone': ownerPhone,
         'ownerCondition': ownerCondition,
         'ownerId': ownerId,
+        'brokerName': brokerName,
+        'brokerPhone': brokerPhone,
       };
 
   Property copyWith({
@@ -150,6 +158,9 @@ class Property {
     String? ownerName,
     String? ownerPhone,
     String? ownerCondition,
+    String? ownerId,
+    String? brokerName,
+    String? brokerPhone,
   }) {
     return Property(
       id: id ?? this.id,
@@ -167,6 +178,9 @@ class Property {
       ownerName: ownerName ?? this.ownerName,
       ownerPhone: ownerPhone ?? this.ownerPhone,
       ownerCondition: ownerCondition ?? this.ownerCondition,
+      ownerId: ownerId ?? this.ownerId,
+      brokerName: brokerName ?? this.brokerName,
+      brokerPhone: brokerPhone ?? this.brokerPhone,
     );
   }
 }
