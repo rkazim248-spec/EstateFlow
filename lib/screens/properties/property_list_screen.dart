@@ -800,21 +800,12 @@ Future<void> _sharePropertyToClient(BuildContext context, Property property, Cli
     buffer.writeln('Location: ${property.location}');
   }
   buffer.writeln('Status: ${property.status}');
-  if (property.ownerName.isNotEmpty) {
-    buffer.writeln('Owner: ${property.ownerName}');
-  }
-  if (property.ownerPhone.isNotEmpty) {
-    buffer.writeln('Owner Phone: ${property.ownerPhone}');
-  }
-  if (property.brokerName.isNotEmpty) {
-    buffer.writeln('Broker: ${property.brokerName}');
-  }
-  if (property.brokerPhone.isNotEmpty) {
-    buffer.writeln('Broker Phone: ${property.brokerPhone}');
-  }
 
   final text = buffer.toString();
-  final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
+  final phone = client.phone.replaceAll(RegExp(r'[^0-9]'), '');
+  final uri = phone.isNotEmpty
+      ? Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(text)}')
+      : Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
   if (await canLaunchUrl(uri)) {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } else {
@@ -825,6 +816,7 @@ Future<void> _sharePropertyToClient(BuildContext context, Property property, Cli
     }
   }
 }
+
 class _MatchSheet extends StatelessWidget {
 
   const _MatchSheet({required this.property, required this.matches});

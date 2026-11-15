@@ -411,33 +411,29 @@ class _MiniChip extends StatelessWidget {
   }
 }
 
-Future<void> _sharePropertyDetails(BuildContext context, Property property) async {
+Future<void> _shareClientDemand(BuildContext context, Property property, Client client) async {
   final buffer = StringBuffer();
-  buffer.writeln('Property: ${property.name}');
-  buffer.writeln('Purpose: ${property.purpose}');
-  buffer.writeln('Type: ${property.type}');
-  buffer.writeln('Bedrooms: ${property.resolvedBedrooms}');
-  buffer.writeln('Area: ${property.areaLabel}');
-  buffer.writeln('Price: ${property.priceLabel}');
-  if (property.location.isNotEmpty) {
-    buffer.writeln('Location: ${property.location}');
+  buffer.writeln('Client Demand Details:');
+  buffer.writeln('Purpose: ${client.purpose}');
+  buffer.writeln('Type: ${client.type}');
+  buffer.writeln('Bedrooms: ${client.resolvedBedrooms}');
+  buffer.writeln('Budget: ${client.budgetLabel}');
+  if (client.location.isNotEmpty) {
+    buffer.writeln('Preferred Location: ${client.location}');
   }
-  buffer.writeln('Status: ${property.status}');
-  if (property.ownerName.isNotEmpty) {
-    buffer.writeln('Owner: ${property.ownerName}');
+  if (client.requirements.isNotEmpty) {
+    buffer.writeln('Requirements: ${client.requirements}');
   }
-  if (property.ownerPhone.isNotEmpty) {
-    buffer.writeln('Owner Phone: ${property.ownerPhone}');
+  if (client.condition.isNotEmpty) {
+    buffer.writeln('Conditions: ${client.condition}');
   }
-  if (property.brokerName.isNotEmpty) {
-    buffer.writeln('Broker: ${property.brokerName}');
-  }
-  if (property.brokerPhone.isNotEmpty) {
-    buffer.writeln('Broker Phone: ${property.brokerPhone}');
-  }
+  buffer.writeln('Status: ${client.status}');
 
   final text = buffer.toString();
-  final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
+  final phone = property.ownerPhone.replaceAll(RegExp(r'[^0-9]'), '');
+  final uri = phone.isNotEmpty
+      ? Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(text)}')
+      : Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
   if (await canLaunchUrl(uri)) {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } else {
@@ -448,6 +444,7 @@ Future<void> _sharePropertyDetails(BuildContext context, Property property) asyn
     }
   }
 }
+
 class _MatchSheet extends StatelessWidget {
   const _MatchSheet({required this.client, required this.matches});
 
@@ -514,7 +511,7 @@ class _MatchSheet extends StatelessWidget {
                           IconButton(
                             icon: const Icon(Icons.share_outlined, size: 18),
                             tooltip: 'Share property details',
-                            onPressed: () => _sharePropertyDetails(context, property),
+                            onPressed: () => _shareClientDemand(context, property, client),
                           ),
                           StatusChip(status: property.status),
                         ],
