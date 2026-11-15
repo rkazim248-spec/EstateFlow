@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 
@@ -806,12 +806,12 @@ Future<void> _sharePropertyToClient(BuildContext context, Property property, Cli
   final uri = phone.isNotEmpty
       ? Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(text)}')
       : Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
-  if (await canLaunchUrl(uri)) {
+  try {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } else {
+  } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open share dialog')),
+        SnackBar(content: Text('Could not open share: $e')),
       );
     }
   }
@@ -1229,8 +1229,8 @@ class _FilterGroup extends StatelessWidget {
 
                 selected: selected == value,
 
-                onSelected: (_) => onSelected(value),
-
+                 onSelected: (_) => onSelected(value),
+                 labelStyle: TextStyle(color: theme.colorScheme.onSurface),
               );
 
             }).toList(),

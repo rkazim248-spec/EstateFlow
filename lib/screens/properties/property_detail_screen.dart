@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/property.dart';
@@ -140,12 +140,12 @@ Future<void> _shareProperty(BuildContext context, Property property) async {
 
   final text = buffer.toString();
   final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
-  if (await canLaunchUrl(uri)) {
+  try {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } else {
+  } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open share dialog')),
+        SnackBar(content: Text('Could not open share: $e')),
       );
     }
   }
