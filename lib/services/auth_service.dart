@@ -47,7 +47,14 @@ class AuthService {
   }
 
   Future<UserCredential> signInWithGoogle() async {
-    await _ensureGoogleInitialized();
+    try {
+      await _ensureGoogleInitialized();
+    } catch (e) {
+      throw FirebaseAuthException(
+        code: 'google-play-services-unavailable',
+        message: 'Google Play Services is not available on this device. Use email/password sign-in instead.',
+      );
+    }
     final account = await _google.authenticate(
       scopeHint: const ['email', 'profile'],
     );
