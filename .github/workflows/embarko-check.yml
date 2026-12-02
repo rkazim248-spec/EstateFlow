@@ -1,0 +1,52 @@
+name: Check Embarko app
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: Embarko app name
+        required: true
+        default: estateflow
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check status, response times, and logs
+        env:
+          DEPLOY_TOKEN: ${{ secrets.EMBARKO_DEPLOY_TOKEN }}
+          APP_NAME: ${{ inputs.app_name }}
+        run: |
+          set -euo pipefail
+          echo "===== status ====="
+          curl -sS --max-time 30 "https://ship.embarko.ai/apps/$APP_NAME/status" \
+            --oauth2-bearer "$DEPLOY_TOKEN" | jq .
+          echo "===== live page ====="
+          curl -sS -o /tmp/live.html \
+            -w "http=%{http_code} time=%{time_total}s size=%{size_download}\n" \
+            --max-time 60 "https://$APP_NAME.embarko.app/"
+          head -c 300 /tmp/live.html; echo
+          echo "===== workspace ====="
+          curl -sS -o /dev/null \
+            -w "http=%{http_code} time=%{time_total}s\n" \
+            --max-time 60 "https://$APP_NAME.embarko.app/workspace"
+          echo "===== login ====="
+          curl -sS -o /dev/null \
+            -w "http=%{http_code} time=%{time_total}s\n" \
+            --max-time 60 "https://$APP_NAME.embarko.app/login"
+          for stream in stderr stdout; do
+            echo "===== $stream logs ====="
+            RESPONSE=$(curl -sS --max-time 60 \
+              "https://ship.embarko.ai/apps/$APP_NAME/logs?stream=$stream" \
+              --oauth2-bearer "$DEPLOY_TOKEN")
+            LOGS=$(echo "$RESPONSE" | jq -r '.logs // empty' 2>/dev/null || true)
+            if [ -n "$LOGS" ]; then
+              echo "$LOGS" | tail -n 250
+            else
+              echo "$RESPONSE" | tail -c 12000
+            fi
+            echo
+          done
