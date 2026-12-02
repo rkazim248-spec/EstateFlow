@@ -1,7 +1,28 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 
 import "./globals.css";
 import { Providers } from "./providers";
+
+const geistSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-newsreader",
+  display: "swap",
+  style: ["normal", "italic"],
+  weight: ["400", "500", "600"],
+});
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
@@ -9,11 +30,11 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "EstateFlow — Real Estate Management",
+    default: "EstateFlow | Real Estate Management",
     template: "%s | EstateFlow",
   },
   description:
-    "EstateFlow — property and client management for Pakistani real estate. Find, manage and grow with the shared EstateFlow web and mobile workspace.",
+    "Property and client management for Pakistani real estate. Find, manage, and grow with the shared EstateFlow web and mobile workspace.",
   applicationName: "EstateFlow",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -24,16 +45,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "EstateFlow",
-    title: "EstateFlow — Real Estate Management",
+    title: "EstateFlow | Real Estate Management",
     description:
       "A calmer workspace for property listings and clients.",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "EstateFlow — Real Estate Management",
+    title: "EstateFlow | Real Estate Management",
     description:
-      "Property and client management for Pakistani real estate. Find, manage and grow.",
+      "Property and client management for Pakistani real estate. Find, manage, and grow.",
   },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },
@@ -54,7 +75,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

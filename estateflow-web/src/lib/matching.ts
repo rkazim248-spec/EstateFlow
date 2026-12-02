@@ -64,7 +64,7 @@ export function compareBedrooms(
       return {
         compatible: true,
         indeterminate: true,
-        reason: `Custom bedroom requirement "${clientBedrooms}" versus property "${propertyBedrooms}" — confirm details.`,
+        reason: `Custom bedroom requirement "${clientBedrooms}" versus property "${propertyBedrooms}". Confirm details.`,
       };
     }
   }
@@ -85,7 +85,7 @@ export function compareBedrooms(
   return {
     compatible: true,
     indeterminate: true,
-    reason: `Bedroom formats differ ("${clientBedrooms}" vs "${propertyBedrooms}") — confirm with the client.`,
+    reason: `Bedroom formats differ ("${clientBedrooms}" vs "${propertyBedrooms}"). Confirm with the client.`,
   };
 }
 
