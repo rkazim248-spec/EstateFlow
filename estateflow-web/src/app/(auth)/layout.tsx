@@ -24,8 +24,8 @@ const FEATURES = [
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-bg lg:grid lg:grid-cols-[1.02fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-surface-2 px-10 py-10 lg:flex xl:px-14 xl:py-12">
+    <div className="auth-shell min-h-dvh bg-bg lg:grid lg:grid-cols-[1.02fr_1fr]">
+      <aside className="auth-visual-panel relative hidden flex-col justify-between overflow-hidden border-r border-border bg-surface-2 px-10 py-10 lg:flex xl:px-14 xl:py-12">
         <EstateFlowLogo variant="full" height={54} href="/login" />
 
         <div className="relative z-10 max-w-[520px] py-10">

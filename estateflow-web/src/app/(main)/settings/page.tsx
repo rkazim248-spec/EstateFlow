@@ -18,8 +18,7 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { useAuth } from "@/lib/auth";
-import { supabase } from "@/lib/auth";
+import { auth, saveUserProfile, updateProfile, useAuth } from "@/lib/auth";
 import { ACCENTS } from "@/lib/constants";
 import { describeAuthError, describeDataError } from "@/lib/errors";
 import { useTheme, type AppearanceMode } from "@/lib/theme";
@@ -100,8 +99,8 @@ export default function SettingsPage() {
     setSaveError(null);
     setSaving(true);
     try {
-      await supabase.auth.updateUser({ data: { full_name: parsed.data.name } });
-      await supabase.from("user_profiles").update({ name: parsed.data.name }).eq("id", user.id);
+      if (auth.currentUser) await updateProfile(auth.currentUser, { displayName: parsed.data.name });
+      await saveUserProfile(user.id, { name: parsed.data.name });
       await refreshProfile();
       toast({ variant: "success", title: "Profile updated", description: "Your name is saved for this account." });
     } catch (error) {
@@ -113,7 +112,7 @@ export default function SettingsPage() {
 
   function persistTheme(patch: { appearance?: AppearanceMode; accent?: string }) {
     if (!user) return;
-    void supabase.from("user_profiles").update(patch).eq("id", user.id).then(
+    void saveUserProfile(user.id, patch).then(
       () => {},
       (error) => {
       toast({

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
-import { supabase } from "@/lib/auth";
+import { auth, ensureUserProfile, GoogleAuthProvider, signInWithPopup } from "@/lib/auth";
 import { describeAuthError } from "@/lib/errors";
 import { cn } from "@/lib/cn";
 
@@ -46,11 +46,9 @@ export function GoogleButton({
   async function handleClick() {
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}${next}` },
-      });
-      if (error) throw error;
+      const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+      await ensureUserProfile(credential.user);
+      window.location.assign(next);
     } catch (error) {
       onError?.(describeAuthError(error));
       setLoading(false);

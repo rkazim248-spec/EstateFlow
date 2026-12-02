@@ -18,7 +18,7 @@ import {
 import { ACCENTS, NAV_ITEMS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/lib/auth";
+import { saveUserProfile } from "@/lib/auth";
 import { useTheme, type AppearanceMode } from "@/lib/theme";
 import { usePreview } from "@/lib/preview";
 import { describeDataError } from "@/lib/errors";
@@ -91,7 +91,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   }) {
     if (!user) return;
     try {
-      await supabase.from("user_profiles").update(patch).eq("id", user.id);
+      await saveUserProfile(user.id, patch);
     } catch (error) {
       toast({
         variant: "error",

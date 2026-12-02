@@ -1,11 +1,11 @@
 "use client";
 
-import { Phone, MoreHorizontal, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { Phone, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { Badge, Button, statusTone } from "@/components/ui";
-import { Popover } from "@/components/layout/popover";
+import { MenuItem, Popover } from "@/components/layout/popover";
 import { formatAmountWithUnit, formatPkr } from "@/lib/money";
 import { typeUsesBedrooms } from "@/lib/constants";
 import { resolvedBedrooms, type ClientRecord } from "@/lib/types";
@@ -91,28 +91,35 @@ export function ClientCard({
           <Pencil className="h-3 w-3" aria-hidden="true" />
           Edit
         </Link>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={`More actions for ${client.name}`}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((value) => !value)}
-          className="h-8 w-8"
+        <Popover
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          className="ml-auto"
+          trigger={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`More actions for ${client.name}`}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((value) => !value)}
+              className="h-8 w-8"
+            >
+              <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          }
         >
-          <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-        </Button>
-        <button
-          type="button"
-          onClick={() => {
-            setMenuOpen(false);
-            onDelete(client);
-          }}
-          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-danger transition-colors hover:bg-danger-soft"
-          role="menuitem"
-        >
-          <Trash2 className="h-4 w-4" aria-hidden="true" />
-          Delete client
-        </button>
+          <MenuItem
+            danger
+            onClick={() => {
+              setMenuOpen(false);
+              onDelete(client);
+            }}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            Delete client
+          </MenuItem>
+        </Popover>
       </div>
     </article>
   );

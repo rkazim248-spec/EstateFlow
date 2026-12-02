@@ -9,7 +9,7 @@ import { ArrowRight } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
 import { describeAuthError } from "@/lib/errors";
-import { supabase } from "@/lib/auth";
+import { signInWithEmailAndPassword, auth } from "@/lib/auth";
 import { loginSchema, type LoginValues } from "@/lib/validation";
 import { Button, Field, InlineNotice, Input, Spinner } from "@/components/ui";
 import { GoogleButton } from "@/components/auth/google-button";
@@ -45,11 +45,7 @@ function LoginForm() {
     setSubmitting(true);
     setError(null);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: values.email.trim(),
-        password: values.password,
-      });
-      if (error) throw error;
+      await signInWithEmailAndPassword(auth, values.email.trim(), values.password);
       router.replace(next);
     } catch (submitError) {
       setError(describeAuthError(submitError));

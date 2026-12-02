@@ -1,0 +1,259 @@
+{
+  "schema_version": "mimosa-task-review/v2",
+  "run_id": "20261201T235330251Z-25504-0af46f41ec02",
+  "run_status": "inconclusive",
+  "errors": [
+    {
+      "stage": "scan",
+      "target": ".next-dev/server/webpack-runtime.js",
+      "reason": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": ".next-dev/server/vendor-chunks/lucide-react.js",
+      "reason": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": ".next-dev/server/app/(main)/properties/page.js",
+      "reason": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": ".next-dev/server/app/(auth)/login/page.js",
+      "reason": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT"
+    }
+  ],
+  "coverage": {
+    "schema_version": "mimosa-hook-coverage/v1",
+    "status": "partial",
+    "scope": "hook_observed_diff",
+    "baseline": {
+      "complete": true,
+      "captured_files": 212,
+      "candidate_limit": 5000,
+      "truncated": false,
+      "enumeration_error_count": 0,
+      "snapshot_error_count": 0,
+      "compensated_target_count": 4
+    },
+    "change_tracking": {
+      "touched_observed": 0,
+      "touched_retained": 0,
+      "truncated": false,
+      "bash_mutation": true,
+      "bash_discovered": 4,
+      "bash_discovery_limit": 80,
+      "bash_discovery_truncated": false
+    },
+    "candidates": {
+      "eligible_files": 4,
+      "selected_files": 4,
+      "limit": 20,
+      "truncated": false
+    },
+    "scanning": {
+      "required_files": 4,
+      "scanned_files": 0,
+      "skipped_files": 0,
+      "failed_files": 4,
+      "project_checks_required": 0,
+      "project_checks_completed": 0
+    },
+    "notification": {
+      "eligible_findings": 0,
+      "detailed_findings": 0,
+      "detail_limit": 3,
+      "truncated": false
+    },
+    "reason_counts": {
+      "scanner_failed": 4,
+      "project_check_failed": 4
+    },
+    "reasons": [
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/webpack-runtime.js",
+        "detail": "spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/vendor-chunks/lucide-react.js",
+        "detail": "spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/app/(main)/properties/page.js",
+        "detail": "spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/app/(auth)/login/page.js",
+        "detail": "spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/webpack-runtime.js",
+        "detail": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/vendor-chunks/lucide-react.js",
+        "detail": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/app/(main)/properties/page.js",
+        "detail": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/app/(auth)/login/page.js",
+        "detail": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      }
+    ],
+    "reasons_truncated": false
+  },
+  "generated_at": "2026-12-01T23:53:30.251Z",
+  "session_id": "sess_7e5520cd-3efe-443b-a069-2f4e0fe9fcc4",
+  "target": ".",
+  "revision": "7ff485953b2526d24869e23a89ad15974357463f",
+  "rules_version": "unavailable",
+  "diff_hash": "351d64bcf7bba6b490cc78e81cae6224eb465855a6f507f211917f1a1459c599",
+  "diff": {
+    "algorithm": "sha256",
+    "changed_file_count": 4,
+    "changed_files": [
+      {
+        "file": ".next-dev/server/app/(auth)/login/page.js",
+        "ranges": [
+          {
+            "start": 718,
+            "end": 718
+          }
+        ],
+        "before_hash": "6b6fcfadc79eae08837d362dd9d521c381423c1b18a5ef8a2bb0da887076e9bd",
+        "after_hash": "5be7d9c8de2cd16eef9188960363adc3d24465bfeffcde1ecf3455b3e2f58898"
+      },
+      {
+        "file": ".next-dev/server/app/(main)/properties/page.js",
+        "ranges": [
+          {
+            "start": 150,
+            "end": 150
+          },
+          {
+            "start": 344,
+            "end": 344
+          },
+          {
+            "start": 399,
+            "end": 399
+          }
+        ],
+        "before_hash": "1118922025b4e7ca5b51cf86cc4a48d4d7e6326e908e0b1aff61bdb74d79b28f",
+        "after_hash": "ac7e8ebd29ef6a50fd004a12ea4738518ccabfda595e3ac37215718a6a886069"
+      },
+      {
+        "file": ".next-dev/server/vendor-chunks/lucide-react.js",
+        "ranges": [
+          {
+            "start": 514,
+            "end": 523
+          },
+          {
+            "start": 584,
+            "end": 587
+          },
+          {
+            "start": 590,
+            "end": 590
+          }
+        ],
+        "before_hash": "4e0bb6a030d71a968d21f3f975dff1b60bd6c391cf6163280b78054322386c67",
+        "after_hash": "70235329c4300e17f65ec7615b45baec7b2f804d549d7ef1d3d8dddb3dea3970"
+      },
+      {
+        "file": ".next-dev/server/webpack-runtime.js",
+        "ranges": [
+          {
+            "start": 125,
+            "end": 125
+          },
+          {
+            "start": 213,
+            "end": 213
+          }
+        ],
+        "before_hash": "db7466636f1b8cd1ee69e362ba8b53fbda12f9a31e7cde59606f39b6bd2fe85e",
+        "after_hash": "5beda0ba4f7d5440896fab8477b244399c2df0f0526d20be9c689d911218835e"
+      }
+    ]
+  },
+  "timing": {
+    "started_at": "2026-12-01T23:53:21.496Z",
+    "completed_at": "2026-12-01T23:53:30.251Z",
+    "duration_ms": 8755,
+    "measurement": "hook_wall_clock"
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "model_calls": 0,
+    "measurement": "known-zero"
+  },
+  "telemetry": {
+    "schemaVersion": "mimosa-gate-telemetry/v1",
+    "profile": "gate",
+    "operation": "Stop",
+    "outcome": "partial/INCONCLUSIVE",
+    "latencyMs": 8755,
+    "peakMemoryBytes": 209780736,
+    "memoryMeasurement": "max-observed-process-rss",
+    "scannedFiles": 0,
+    "cache": {
+      "hits": 0,
+      "misses": 0,
+      "measurement": "not-applicable"
+    },
+    "denyCount": 0,
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "modelCalls": 0,
+      "measurement": "known-zero"
+    }
+  },
+  "finding_count": 0,
+  "rewake_finding_count": 0,
+  "evidence_boundary": {
+    "scan": "candidate",
+    "static_fix_verification": "observed_static_only",
+    "runtime_verification": "not_performed"
+  },
+  "finding_events": [],
+  "findings": [],
+  "artifacts": {
+    "immutable_report": ".mimosa/reports/task-review-sess_7e5520cd-3efe-443b-a069-2f4e0fe9fcc4-20261201T235330251Z-25504-0af46f41ec02.json",
+    "latest_report": ".mimosa/reports/task-review-sess_7e5520cd-3efe-443b-a069-2f4e0fe9fcc4.json",
+    "history_summary": ".mimosa/history/run-20261201T235330251Z-25504-0af46f41ec02.json"
+  }
+}

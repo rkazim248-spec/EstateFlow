@@ -70,7 +70,7 @@ export function describeStorageError(error: unknown): string {
     return "Storage denied this request. Check the storage policies.";
   }
   if (lower.includes("not found") || lower.includes("bucket")) {
-    return "Storage is not available for this project. Enable Storage in the Supabase dashboard.";
+    return "Storage is not available for this project. Enable Firebase Storage in the Firebase console.";
   }
   if (lower.includes("quota")) {
     return "The Storage quota has been reached.";

@@ -181,7 +181,11 @@ export default function PropertyDetailPage() {
               <DetailRow label="Status" value={property.status} />
               <DetailRow
                 label="Area"
-                value={`${formatNumberPK(property.area)} ${AREA_UNIT_LABELS[property.areaUnit] ?? property.areaUnit}`}
+                value={
+                  property.area > 0
+                    ? `${formatNumberPK(property.area)} ${AREA_UNIT_LABELS[property.areaUnit] ?? property.areaUnit}`
+                    : "Not recorded"
+                }
               />
               <DetailRow
                 label="Bedrooms"

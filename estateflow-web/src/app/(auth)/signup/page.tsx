@@ -10,7 +10,7 @@ import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { describeAuthError, describeDataError } from "@/lib/errors";
 import { signupSchema, type SignupValues } from "@/lib/validation";
-import { supabase } from "@/lib/auth";
+import { auth, createUserWithEmailAndPassword, ensureUserProfile, updateProfile } from "@/lib/auth";
 import { Button, Field, InlineNotice, Input, Spinner } from "@/components/ui";
 import { GoogleButton } from "@/components/auth/google-button";
 import { Divider, PasswordField } from "@/components/auth/password-field";
@@ -47,23 +47,12 @@ function SignupForm() {
     setError(null);
     setProfileWarning(null);
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: values.email.trim(),
-        password: values.password,
-        options: { data: { full_name: values.name.trim() } },
-      });
-      if (error) throw error;
-
       const name = values.name.trim();
-      if (data.user) {
+      const credential = await createUserWithEmailAndPassword(auth, values.email.trim(), values.password);
+      if (credential.user) {
         try {
-          await supabase.from("user_profiles").upsert({
-            id: data.user.id,
-            name,
-            email: values.email.trim(),
-            appearance: "system",
-            accent: "teal",
-          });
+          await updateProfile(credential.user, { displayName: name });
+          await ensureUserProfile(credential.user, name);
         } catch (profileError) {
           setProfileWarning(describeDataError(profileError));
         }

@@ -1,11 +1,12 @@
 "use client";
 
-import { Pencil, Trash, Sparkles } from "lucide-react";
+import { Pencil, Trash } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { Badge, Button, statusTone } from "@/components/ui";
+import { Badge, statusTone } from "@/components/ui";
 import { Popover } from "@/components/layout/popover";
-import { formatPkr } from "@/lib/money";
+import { formatAmountWithUnit, formatNumberPK } from "@/lib/money";
+import { AREA_UNIT_LABELS } from "@/lib/constants";
 
 import { type PropertyRecord } from "@/lib/types";
 
@@ -47,7 +48,7 @@ export function PropertyCard({
 
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <p className="text-[18px] font-semibold tracking-[-0.02em] text-ink tnum">
-            PKR {formatPkr(property.price)} {property.priceUnit}
+            {formatAmountWithUnit(property.price, property.priceUnit)}
           </p>
         </div>
 
@@ -65,7 +66,9 @@ export function PropertyCard({
               Area
             </dt>
             <dd className="mt-0.5 truncate text-[12px] font-medium text-ink-2">
-              {property.area} {property.areaUnit}
+              {property.area > 0
+                ? `${formatNumberPK(property.area)} ${AREA_UNIT_LABELS[property.areaUnit] ?? property.areaUnit}`
+                : "Not recorded"}
             </dd>
           </div>
         </dl>

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "stop-20261201T235330251Z-25504-0af46f41ec02",
+  "runId": "20261201T235330251Z-25504-0af46f41ec02",
+  "runStatus": "inconclusive",
+  "coverage": {
+    "status": "partial",
+    "reasons": [
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/webpack-runtime.js",
+        "detail": "spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/vendor-chunks/lucide-react.js",
+        "detail": "spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/app/(main)/properties/page.js",
+        "detail": "spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/app/(auth)/login/page.js",
+        "detail": "spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/webpack-runtime.js",
+        "detail": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/vendor-chunks/lucide-react.js",
+        "detail": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/app/(main)/properties/page.js",
+        "detail": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": ".next-dev/server/app/(auth)/login/page.js",
+        "detail": "scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      }
+    ]
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "Stop"
+  },
+  "revision": "7ff485953b2526d24869e23a89ad15974357463f",
+  "diffHash": "351d64bcf7bba6b490cc78e81cae6224eb465855a6f507f211917f1a1459c599",
+  "rulesVersion": "unavailable",
+  "sessionHash": "0c59780bdac2a45f2fd366d7189ed0bf5553f23b8aa1f9e18305a40463f37ad8",
+  "reportRef": ".mimosa/reports/task-review-sess_7e5520cd-3efe-443b-a069-2f4e0fe9fcc4-20261201T235330251Z-25504-0af46f41ec02.json",
+  "events": [],
+  "observedFindingIds": [],
+  "verifiedFiles": [],
+  "recordedAt": "2026-12-01T23:53:31.512Z"
+}

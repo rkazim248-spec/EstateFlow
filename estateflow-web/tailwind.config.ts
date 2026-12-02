@@ -38,6 +38,10 @@ const config: Config = {
           DEFAULT: "var(--info)",
           soft: "var(--info-soft)",
         },
+        // Logo-derived colors
+        "logo-blue": "var(--logo-blue)",
+        "logo-navy": "var(--logo-navy)",
+        "logo-gray": "var(--logo-gray)",
       },
       borderRadius: {
         card: "14px",

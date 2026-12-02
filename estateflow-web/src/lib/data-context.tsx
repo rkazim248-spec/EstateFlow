@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { describeDataError } from "./errors";
-import { supabase } from "./supabase";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { firestore } from "./firebase";
 import { mapClient, mapProperty } from "./mappers";
 import { useAuth } from "./auth";
 import type { ClientRecord, PropertyRecord } from "./types";
@@ -44,72 +45,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
     const userId = user.id;
 
-    // Fetch properties
-    async function fetchProperties() {
-      try {
-        const { data, error: fetchError } = await supabase
-          .from("properties")
-          .select("*")
-          .eq("owner_id", userId)
-          .order("name");
-        if (fetchError) throw fetchError;
-        if (!active) return;
-        const next = (data || []).map((document) => mapProperty(document.id, document));
-        setProperties(next);
-        setPropertiesLoading(false);
-      } catch (fetchError) {
-        if (!active) return;
-        setError(describeDataError(fetchError));
-        setPropertiesLoading(false);
-      }
-    }
-
-    // Fetch clients
-    async function fetchClients() {
-      try {
-        const { data, error: fetchError } = await supabase
-          .from("clients")
-          .select("*")
-          .eq("owner_id", userId)
-          .order("name");
-        if (fetchError) throw fetchError;
-        if (!active) return;
-        const next = (data || []).map((document) => mapClient(document.id, document));
-        setClients(next);
-        setClientsLoading(false);
-      } catch (fetchError) {
-        if (!active) return;
-        setError(describeDataError(fetchError));
-        setClientsLoading(false);
-      }
-    }
-
-    void fetchProperties();
-    void fetchClients();
-
-    // Subscribe to real-time changes
-    const propertiesChannel = supabase
-      .channel("properties-changes")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "properties", filter: `owner_id=eq.${userId}` },
-        () => void fetchProperties(),
-      )
-      .subscribe();
-
-    const clientsChannel = supabase
-      .channel("clients-changes")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "clients", filter: `owner_id=eq.${userId}` },
-        () => void fetchClients(),
-      )
-      .subscribe();
+    // Records created by the mobile app before `ownerId` existed have no owner
+    // field, so an `ownerId == uid` query hides them. Read the workspace
+    // collection and keep this user's records plus the legacy unowned ones.
+    const listen = <T extends { ownerId: string | null }>(name: string, map: (id: string, data: Record<string, unknown>) => T, done: (items: T[]) => void, setLoading: (value: boolean) => void) => onSnapshot(query(collection(firestore, name), orderBy("name")), (snapshot) => { if (!active) return; done(snapshot.docs.map((item) => map(item.id, item.data())).filter((item) => !item.ownerId || item.ownerId === userId)); setLoading(false); }, (listenError) => { if (!active) return; setError(describeDataError(listenError)); setLoading(false); });
+    const stopProperties = listen("properties", mapProperty, setProperties, setPropertiesLoading);
+    const stopClients = listen("clients", mapClient, setClients, setClientsLoading);
 
     return () => {
       active = false;
-      void supabase.removeChannel(propertiesChannel);
-      void supabase.removeChannel(clientsChannel);
+      stopProperties();
+      stopClients();
     };
   }, [user, attempt]);
 

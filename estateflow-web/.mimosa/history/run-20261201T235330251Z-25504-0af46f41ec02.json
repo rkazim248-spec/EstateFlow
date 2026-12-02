@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261201T235330251Z-25504-0af46f41ec02",
+  "runStatus": "inconclusive",
+  "errors": [
+    "scan:.next-dev/server/webpack-runtime.js: scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+    "scan:.next-dev/server/vendor-chunks/lucide-react.js: scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+    "scan:.next-dev/server/app/(main)/properties/page.js: scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT",
+    "scan:.next-dev/server/app/(auth)/login/page.js: scanner_failed: spawnSync C:\\Users\\HP\\AppData\\Local\\studio\\bin\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": "7ff485953b2526d24869e23a89ad15974357463f",
+  "diffHash": "351d64bcf7bba6b490cc78e81cae6224eb465855a6f507f211917f1a1459c599",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-12-01T23:53:30.251Z",
+  "timing": {
+    "startedAt": "2026-12-01T23:53:21.496Z",
+    "completedAt": "2026-12-01T23:53:30.251Z",
+    "durationMs": 8755
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "scanner_failed": 4,
+      "project_check_failed": 4
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-sess_7e5520cd-3efe-443b-a069-2f4e0fe9fcc4-20261201T235330251Z-25504-0af46f41ec02.json"
+}

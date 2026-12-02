@@ -8,7 +8,7 @@ import { z } from "zod";
 import { ArrowLeft, CheckCircle2, Lock } from "lucide-react";
 
 import { describeAuthError } from "@/lib/errors";
-import { supabase } from "@/lib/auth";
+import { auth, confirmPasswordReset, verifyPasswordResetCode } from "@/lib/auth";
 import { Button, Field, InlineNotice, Input } from "@/components/ui";
 import { useDocumentTitle } from "@/lib/use-document-title";
 
@@ -64,30 +64,7 @@ function ResetPasswordInner() {
       return;
     }
     setOobCode(code);
-    // Supabase uses the token_hash from the URL
-    const tokenHash = params.get("token_hash");
-    if (tokenHash) {
-      supabase.auth
-        .verifyOtp({ token_hash: tokenHash, type: "recovery" })
-        .then(({ data }) => {
-          if (data.user?.email) setEmail(data.user.email);
-          setVerifying(false);
-        })
-        .catch((err) => {
-          setError(describeAuthError(err));
-          setVerifying(false);
-        });
-    } else {
-      // Fallback: try to get email from Supabase session
-      const session = supabase.auth.getSession();
-      session.then(({ data }) => {
-        if (data.session?.user?.email) setEmail(data.session.user.email);
-        setVerifying(false);
-      }).catch((err) => {
-        setError(describeAuthError(err));
-        setVerifying(false);
-      });
-    }
+    verifyPasswordResetCode(auth, code).then((accountEmail) => { setEmail(accountEmail); setVerifying(false); }).catch((err) => { setError(describeAuthError(err)); setVerifying(false); });
   }, []);
 
   async function onSubmit(values: ResetPasswordValues) {
@@ -95,8 +72,7 @@ function ResetPasswordInner() {
     setSubmitting(true);
     setError(null);
     try {
-      const { error } = await supabase.auth.updateUser({ password: values.password });
-      if (error) throw error;
+      await confirmPasswordReset(auth, oobCode, values.password);
       setDone(true);
     } catch (submitError) {
       setError(describeAuthError(submitError));

@@ -108,7 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <main
             id="main-content"
-            className="mx-auto w-full max-w-[1360px] flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-12 lg:px-8 lg:pt-8"
+            className="app-content-enter mx-auto w-full max-w-[1360px] flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-12 lg:px-8 lg:pt-8"
           >
             {profileError ? (
               <div className="mb-5">

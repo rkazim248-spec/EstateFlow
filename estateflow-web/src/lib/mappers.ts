@@ -49,10 +49,11 @@ function oneOf<T extends string>(
  */
 export function mapProperty(id: string, data: DocumentData): PropertyRecord {
   const price = asNumber(data.price);
-  const priceUnit = isPriceUnit(data.price_unit)
-    ? (data.price_unit as PriceUnit)
+  const priceUnitValue = data.priceUnit ?? data.price_unit;
+  const priceUnit = isPriceUnit(priceUnitValue)
+    ? (priceUnitValue as PriceUnit)
     : "Lakh";
-  const storedNormalized = asNumber(data.normalized_price, Number.NaN);
+  const storedNormalized = asNumber(data.normalizedPrice ?? data.normalized_price, Number.NaN);
 
   return {
     id,
@@ -64,9 +65,9 @@ export function mapProperty(id: string, data: DocumentData): PropertyRecord {
     ),
     type: oneOf<PropertyType>(data.type, PROPERTY_TYPES, "House"),
     bedrooms: asString(data.bedrooms),
-    customBedrooms: asString(data.custom_bedrooms),
+    customBedrooms: asString(data.customBedrooms ?? data.custom_bedrooms),
     area: asNumber(data.area),
-    areaUnit: oneOf<AreaUnit>(data.area_unit, AREA_UNITS, "Marla"),
+    areaUnit: oneOf<AreaUnit>(data.areaUnit ?? data.area_unit, AREA_UNITS, "Marla"),
     price,
     priceUnit,
     location: asString(data.location),
@@ -75,22 +76,23 @@ export function mapProperty(id: string, data: DocumentData): PropertyRecord {
       PROPERTY_STATUSES,
       "Available",
     ),
-    ownerName: asString(data.owner_name),
-    ownerPhone: asString(data.owner_phone),
-    ownerCondition: asString(data.owner_condition),
-    ownerId: asString(data.owner_id) || null,
-    normalizedPrice: Number.isFinite(storedNormalized) && isPriceUnit(data.price_unit)
+    ownerName: asString(data.ownerName ?? data.owner_name),
+    ownerPhone: asString(data.ownerPhone ?? data.owner_phone),
+    ownerCondition: asString(data.ownerCondition ?? data.owner_condition),
+    ownerId: asString(data.ownerId ?? data.owner_id) || null,
+    normalizedPrice: Number.isFinite(storedNormalized) && isPriceUnit(priceUnitValue)
       ? toPkr(price, priceUnit)
-      : toPkr(price, (data.price_unit as string) || "Lakh"),
-    createdAt: toDate(data.created_at as never),
-    updatedAt: toDate(data.updated_at as never),
+      : toPkr(price, (priceUnitValue as string) || "Lakh"),
+    createdAt: toDate((data.createdAt ?? data.created_at) as never),
+    updatedAt: toDate((data.updatedAt ?? data.updated_at) as never),
   };
 }
 
 export function mapClient(id: string, data: DocumentData): ClientRecord {
   const budget = asNumber(data.budget);
-  const budgetUnit = isPriceUnit(data.budget_unit)
-    ? (data.budget_unit as PriceUnit)
+  const budgetUnitValue = data.budgetUnit ?? data.budget_unit;
+  const budgetUnit = isPriceUnit(budgetUnitValue)
+    ? (budgetUnitValue as PriceUnit)
     : "Lakh";
 
   return {
@@ -104,16 +106,16 @@ export function mapClient(id: string, data: DocumentData): ClientRecord {
     ),
     type: oneOf<PropertyType>(data.type, PROPERTY_TYPES, "House"),
     bedrooms: asString(data.bedrooms),
-    customBedrooms: asString(data.custom_bedrooms),
+    customBedrooms: asString(data.customBedrooms ?? data.custom_bedrooms),
     budget,
-    budgetUnit: isPriceUnit(data.budget_unit) ? (data.budget_unit as PriceUnit) : "Lakh",
+    budgetUnit: isPriceUnit(budgetUnitValue) ? (budgetUnitValue as PriceUnit) : "Lakh",
     location: asString(data.location),
     requirements: asString(data.requirements),
     condition: asString(data.condition),
     status: oneOf<ClientStatus>(data.status, CLIENT_STATUSES, "New"),
-    ownerId: asString(data.owner_id) || null,
+    ownerId: asString(data.ownerId ?? data.owner_id) || null,
     normalizedBudget: toPkr(budget, budgetUnit),
-    createdAt: toDate(data.created_at as never),
-    updatedAt: toDate(data.updated_at as never),
+    createdAt: toDate((data.createdAt ?? data.created_at) as never),
+    updatedAt: toDate((data.updatedAt ?? data.updated_at) as never),
   };
 }
