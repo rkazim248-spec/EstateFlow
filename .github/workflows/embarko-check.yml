@@ -37,16 +37,13 @@ jobs:
           curl -sS -o /dev/null \
             -w "http=%{http_code} time=%{time_total}s\n" \
             --max-time 60 "https://$APP_NAME.embarko.app/login"
-          for stream in stderr stdout; do
-            echo "===== $stream logs ====="
-            RESPONSE=$(curl -sS --max-time 60 \
-              "https://ship.embarko.ai/apps/$APP_NAME/logs?stream=$stream" \
-              --oauth2-bearer "$DEPLOY_TOKEN")
-            LOGS=$(echo "$RESPONSE" | jq -r '.logs // empty' 2>/dev/null || true)
-            if [ -n "$LOGS" ]; then
-              echo "$LOGS" | tail -n 250
-            else
-              echo "$RESPONSE" | tail -c 12000
-            fi
-            echo
+          for source in runtime build; do
+            for stream in stderr stdout; do
+              echo "===== $source/$stream logs ====="
+              RESPONSE=$(curl -sS --max-time 60 \
+                "https://ship.embarko.ai/apps/$APP_NAME/logs?source=$source&stream=$stream" \
+                --oauth2-bearer "$DEPLOY_TOKEN")
+              echo "$RESPONSE" | jq . 2>/dev/null || echo "$RESPONSE"
+              echo
+            done
           done
