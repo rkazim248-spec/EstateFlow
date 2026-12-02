@@ -22,13 +22,37 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4
 
+      - name: Write public frontend config
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          APP_NAME: ${{ inputs.app_name }}
+        run: |
+          set -euo pipefail
+          cat > estateflow-web/.env.production <<EOF
+          NEXT_PUBLIC_FIREBASE_API_KEY=$FIREBASE_API_KEY
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=$FIREBASE_AUTH_DOMAIN
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=$FIREBASE_STORAGE_BUCKET
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_MESSAGING_SENDER_ID
+          NEXT_PUBLIC_FIREBASE_APP_ID=$FIREBASE_APP_ID
+          NEXT_PUBLIC_ENABLE_DEVICE_PREVIEW=false
+          NEXT_PUBLIC_SITE_URL=https://$APP_NAME.embarko.app
+          EOF
+
       - name: Package the web app
         run: |
           set -euo pipefail
           tar -czf /tmp/estateflow-app.tar.gz \
             --exclude=node_modules \
             --exclude=.git \
-            --exclude='.env*' \
+            --exclude=.env.local \
+            --exclude='.env*.local' \
+            --exclude=.env.development \
             --exclude=dist \
             --exclude=.next \
             --exclude=.next-dev \
@@ -36,6 +60,7 @@ jobs:
             --exclude=.zcode \
             --exclude=__pycache__ \
             --exclude='*.db' \
+            --exclude='*.tsbuildinfo' \
             -C estateflow-web .
           ls -lh /tmp/estateflow-app.tar.gz
 
