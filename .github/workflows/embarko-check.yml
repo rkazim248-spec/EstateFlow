@@ -37,6 +37,12 @@ jobs:
           curl -sS -o /dev/null \
             -w "http=%{http_code} time=%{time_total}s\n" \
             --max-time 60 "https://$APP_NAME.embarko.app/login"
+          for download in desktop android; do
+            echo "===== download $download ====="
+            curl -sS -o /dev/null \
+              -w "http=%{http_code} time=%{time_total}s size=%{size_download}\n" \
+              --max-time 60 "https://$APP_NAME.embarko.app/api/downloads/$download"
+          done
           for source in runtime build; do
             for stream in stderr stdout; do
               echo "===== $source/$stream logs ====="
