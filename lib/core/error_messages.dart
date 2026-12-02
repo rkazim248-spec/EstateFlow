@@ -32,7 +32,7 @@ String friendlyAuthError(Object error) {
     return 'Your browser blocked the sign-in window. Allow pop-ups for this site.';
   }
   if (message.contains('unauthorized') || message.contains('domain')) {
-    return 'This domain is not authorised for sign-in. Add it under Supabase settings.';
+    return 'This domain is not authorised for sign-in. Add it under Firebase Authentication settings.';
   }
   if (message.contains('disabled')) {
     return 'This account has been disabled.';

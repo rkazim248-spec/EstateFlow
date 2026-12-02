@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { describeDataError } from "./errors";
-import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { firestore } from "./firebase";
 import { mapClient, mapProperty } from "./mappers";
 import { useAuth } from "./auth";
@@ -45,10 +45,31 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
     const userId = user.id;
 
-    // Records created by the mobile app before `ownerId` existed have no owner
-    // field, so an `ownerId == uid` query hides them. Read the workspace
-    // collection and keep this user's records plus the legacy unowned ones.
-    const listen = <T extends { ownerId: string | null }>(name: string, map: (id: string, data: Record<string, unknown>) => T, done: (items: T[]) => void, setLoading: (value: boolean) => void) => onSnapshot(query(collection(firestore, name), orderBy("name")), (snapshot) => { if (!active) return; done(snapshot.docs.map((item) => map(item.id, item.data())).filter((item) => !item.ownerId || item.ownerId === userId)); setLoading(false); }, (listenError) => { if (!active) return; setError(describeDataError(listenError)); setLoading(false); });
+    // Scope queries to `ownerId == userId` so Firestore security rules
+    // (`ownsExisting()`) allow the read. Sort by name client-side so the
+    // query only needs Firestore's automatic single-field index on `ownerId`.
+    const listen = <T extends { ownerId: string | null; name: string }>(
+      name: string,
+      map: (id: string, data: Record<string, unknown>) => T,
+      done: (items: T[]) => void,
+      setLoading: (value: boolean) => void,
+    ) =>
+      onSnapshot(
+        query(collection(firestore, name), where("ownerId", "==", userId)),
+        (snapshot) => {
+          if (!active) return;
+          const items = snapshot.docs
+            .map((item) => map(item.id, item.data()))
+            .sort((a, b) => a.name.localeCompare(b.name));
+          done(items);
+          setLoading(false);
+        },
+        (listenError) => {
+          if (!active) return;
+          setError(describeDataError(listenError));
+          setLoading(false);
+        },
+      );
     const stopProperties = listen("properties", mapProperty, setProperties, setPropertiesLoading);
     const stopClients = listen("clients", mapClient, setClients, setClientsLoading);
 

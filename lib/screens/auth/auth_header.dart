@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../widgets/estateflow_logo.dart';
+import '../../widgets/estateflow_visual.dart';
 
 /// Shared branding block for the login and signup screens.
 class AuthHeader extends StatelessWidget {
@@ -16,6 +17,8 @@ class AuthHeader extends StatelessWidget {
 
     return Column(
       children: [
+        const EstateFlowVisual(height: 118, label: 'Find · Manage · Grow'),
+        const SizedBox(height: 22),
         const EstateFlowLogo(width: 220),
         const SizedBox(height: 24),
         Text(

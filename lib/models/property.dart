@@ -87,7 +87,7 @@ class Property {
   /// True when the listing can still be matched against a client.
   bool get isActive => status == 'Available';
 
-  /// Builds a listing from raw Supabase fields.
+  /// Builds a listing from a Firestore document.
   factory Property.fromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
     return Property.fromMap(doc.id, doc.data() ?? const {});
   }

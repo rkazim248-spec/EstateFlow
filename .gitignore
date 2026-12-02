@@ -50,3 +50,8 @@ app.*.map.json
 # Distribution artifacts
 /dist/
 /dist-*/
+
+# Build cache
+.mimosa/
+.next-dev/
+.zcode/

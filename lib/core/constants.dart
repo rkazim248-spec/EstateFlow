@@ -1,6 +1,6 @@
 /// Shared option lists and display helpers used across EstateFlow forms.
 ///
-/// The values are stored verbatim in Supabase, so they double as the
+/// The values are stored verbatim in Firestore, so they double as the
 /// canonical schema for the `properties` and `clients` tables.
 library;
 
@@ -101,7 +101,7 @@ class ClientStatus {
   ];
 }
 
-/// OAuth client ids for the Supabase project.
+/// OAuth client ids for the Firebase project.
 class GoogleOAuth {
   const GoogleOAuth._();
 

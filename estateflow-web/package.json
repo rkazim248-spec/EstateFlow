@@ -4,7 +4,7 @@
   "private": true,
   "description": "EstateFlow — responsive real-estate property and client management for the web.",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"

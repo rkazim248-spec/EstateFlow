@@ -5,6 +5,7 @@ import '../../models/property.dart';
 import '../../services/client_repository.dart';
 import '../../services/property_repository.dart';
 import '../../widgets/estateflow_logo.dart';
+import '../../widgets/estateflow_visual.dart';
 import '../../widgets/stat_card.dart';
 
 /// Summary dashboard with live counts of properties and clients.
@@ -115,26 +116,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ? 2
                       : 1;
 
-                  return GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columns,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      // A fixed height keeps the tiles from overflowing once
-                      // the label wraps onto a second line.
-                      mainAxisExtent: 150,
-                    ),
-                    itemCount: stats.length,
-                    itemBuilder: (context, index) {
-                      final stat = stats[index];
-                      return StatCard(
-                        label: stat.label,
-                        value: stat.value,
-                        icon: stat.icon,
-                        onTap: stat.onTap,
-                      );
-                    },
+                  return CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                        sliver: SliverToBoxAdapter(
+                          child: EstateFlowVisual(
+                            height: width >= 840 ? 190 : 145,
+                            label: 'Your property desk at a glance',
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        sliver: SliverGrid(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final stat = stats[index];
+                              return StatCard(label: stat.label, value: stat.value, icon: stat.icon, onTap: stat.onTap);
+                            },
+                            childCount: stats.length,
+                          ),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            mainAxisExtent: 150,
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 },
               );

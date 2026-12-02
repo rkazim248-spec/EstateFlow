@@ -63,7 +63,7 @@ class Client {
   /// True when the client is still being worked.
   bool get isOpen => status != 'Closed' && status != 'Lost';
 
-  /// Builds a client from raw Supabase fields.
+  /// Builds a client from a Firestore document.
   factory Client.fromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
     return Client.fromMap(doc.id, doc.data() ?? const {});
   }
