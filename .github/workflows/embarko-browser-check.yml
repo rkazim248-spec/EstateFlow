@@ -1,0 +1,121 @@
+name: Check Embarko app in a browser
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: Embarko app name
+        required: true
+        default: estateflow
+
+permissions:
+  contents: read
+
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install playwright@latest
+          npx playwright install --with-deps chromium
+
+      - name: Load pages and capture browser errors
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+        run: |
+          mkdir -p screenshots
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+
+          const app = process.env.APP_NAME;
+          const base = `https://${app}.embarko.app`;
+          const paths = ['/', '/workspace', '/login', '/downloads', '/about', '/contact', '/dashboard'];
+          const lines = [];
+
+          function record(kind, text) {
+            lines.push(`[${kind}] ${text}`);
+          }
+
+          (async () => {
+            const browser = await chromium.launch();
+
+            for (const viewport of [
+              { name: 'desktop', width: 1440, height: 1000 },
+              { name: 'mobile', width: 390, height: 844 },
+            ]) {
+              const context = await browser.newContext({
+                viewport: { width: viewport.width, height: viewport.height },
+                deviceScaleFactor: 1,
+              });
+              const page = await context.newPage();
+
+              page.on('console', (msg) => {
+                if (['error', 'warning'].includes(msg.type())) {
+                  record(`console.${msg.type()}`, `${page.url()} :: ${msg.text()}`);
+                }
+              });
+              page.on('pageerror', (err) => {
+                record('pageerror', `${page.url()} :: ${err.message}\n${err.stack || ''}`);
+              });
+              page.on('requestfailed', (req) => {
+                record('requestfailed', `${req.url()} :: ${req.failure()?.errorText}`);
+              });
+              page.on('response', (res) => {
+                if (res.status() >= 400) {
+                  record('http', `${res.status()} ${res.url()}`);
+                }
+              });
+
+              for (const path of paths) {
+                lines.push(`===== ${viewport.name} ${path} =====`);
+                try {
+                  const response = await page.goto(`${base}${path}`, {
+                    waitUntil: 'load',
+                    timeout: 60000,
+                  });
+                  await page.waitForTimeout(5000);
+                  record('status', `${response ? response.status() : 'no response'} ${page.url()}`);
+                  record('title', await page.title());
+                  const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ').trim();
+                  record('body', body.slice(0, 1200));
+                  const html = await page.content();
+                  fs.writeFileSync(`screenshots/${viewport.name}-${path.replace(/\//g, '_') || 'root'}.html`, html);
+                  await page.screenshot({
+                    path: `screenshots/${viewport.name}-${path.replace(/\//g, '_') || 'root'}.png`,
+                    fullPage: true,
+                  });
+                } catch (err) {
+                  record('goto-error', `${path} :: ${err.message}`);
+                  await page.screenshot({
+                    path: `screenshots/${viewport.name}-${path.replace(/\//g, '_') || 'root'}-error.png`,
+                    fullPage: true,
+                  }).catch(() => {});
+                }
+              }
+
+              await context.close();
+            }
+
+            await browser.close();
+            const report = lines.join('\n');
+            fs.writeFileSync('screenshots/browser-report.txt', report);
+            console.log(report);
+          })().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          NODE
+
+      - name: Upload browser report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: embarko-browser-check
+          path: screenshots/
