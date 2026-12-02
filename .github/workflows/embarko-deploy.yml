@@ -1,0 +1,93 @@
+name: Deploy to Embarko
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: Embarko app name
+        required: true
+        default: estateflow
+      app_type:
+        description: Embarko app type
+        required: true
+        default: Business
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Package the web app
+        run: |
+          set -euo pipefail
+          tar -czf /tmp/estateflow-app.tar.gz \
+            --exclude=node_modules \
+            --exclude=.git \
+            --exclude='.env*' \
+            --exclude=dist \
+            --exclude=.next \
+            --exclude=.next-dev \
+            --exclude=.mimosa \
+            --exclude=.zcode \
+            --exclude=__pycache__ \
+            --exclude='*.db' \
+            -C estateflow-web .
+          ls -lh /tmp/estateflow-app.tar.gz
+
+      - name: Deploy to Embarko
+        env:
+          DEPLOY_TOKEN: ${{ secrets.EMBARKO_DEPLOY_TOKEN }}
+          APP_NAME: ${{ inputs.app_name }}
+          APP_TYPE: ${{ inputs.app_type }}
+        run: |
+          set -euo pipefail
+          RESPONSE=$(curl -sS -X POST "https://ship.embarko.ai/apps" \
+            -H "X-App-Name: $APP_NAME" \
+            -H "X-Agent-Name: opencode" \
+            -H "X-App-Type: $APP_TYPE" \
+            -H "X-App-Summary: Property and client management for Pakistani real estate with native Marla and Kanal units, transparent match reasons, and shared records across web, desktop, and Android." \
+            --oauth2-bearer "$DEPLOY_TOKEN" \
+            -F "source=@/tmp/estateflow-app.tar.gz")
+          echo "$RESPONSE" | jq .
+          echo "$RESPONSE" > /tmp/deploy.json
+          STATUS=$(echo "$RESPONSE" | jq -r '.status // empty')
+          if [ "$STATUS" = "live" ]; then
+            LINK=$(echo "$RESPONSE" | jq -r '.links.app // empty')
+            echo "### Live: $LINK" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$STATUS" != "building" ]; then
+            echo "Deploy did not start: $RESPONSE"
+            exit 1
+          fi
+
+      - name: Wait for the build
+        env:
+          DEPLOY_TOKEN: ${{ secrets.EMBARKO_DEPLOY_TOKEN }}
+          APP_NAME: ${{ inputs.app_name }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 60); do
+            RESPONSE=$(curl -sS "https://ship.embarko.ai/apps/$APP_NAME/status" \
+              --oauth2-bearer "$DEPLOY_TOKEN")
+            STATUS=$(echo "$RESPONSE" | jq -r '.status // empty')
+            echo "Poll $i: $STATUS"
+            if [ "$STATUS" = "live" ]; then
+              LINK=$(echo "$RESPONSE" | jq -r '.links.app // empty')
+              echo "$RESPONSE" | jq .
+              echo "### Live: $LINK" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "$STATUS" = "failed" ] || [ "$STATUS" = "crashed" ] || [ "$STATUS" = "not_deployed" ]; then
+              echo "$RESPONSE" | jq .
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for the build."
+          exit 1
