@@ -91,3 +91,16 @@ jobs:
           done
           echo "Timed out waiting for the build."
           exit 1
+
+      - name: Show Embarko build logs
+        if: failure()
+        env:
+          DEPLOY_TOKEN: ${{ secrets.EMBARKO_DEPLOY_TOKEN }}
+          APP_NAME: ${{ inputs.app_name }}
+        run: |
+          set -euo pipefail
+          for stream in stderr stdout; do
+            echo "===== $stream ====="
+            curl -sS --max-time 90 "https://ship.embarko.ai/apps/$APP_NAME/logs?stream=$stream" \
+              --oauth2-bearer "$DEPLOY_TOKEN" | tee "/tmp/embarko-$stream.log" | tail -n 500
+          done
