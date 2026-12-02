@@ -39,9 +39,13 @@ jobs:
             --max-time 60 "https://$APP_NAME.embarko.app/login"
           for download in desktop android; do
             echo "===== download $download ====="
-            curl -sS -o /dev/null \
+            curl -sS -o /dev/null -D /tmp/download-headers \
               -w "http=%{http_code} time=%{time_total}s size=%{size_download}\n" \
               --max-time 60 "https://$APP_NAME.embarko.app/api/downloads/$download"
+            grep -i '^location:' /tmp/download-headers || true
+            curl -sS -L -r 0-0 -o /dev/null \
+              -w "final_http=%{http_code} final_url=%{url_effective} size=%{size_download} type=%{content_type}\n" \
+              --max-time 120 "https://$APP_NAME.embarko.app/api/downloads/$download"
           done
           for source in runtime build; do
             for stream in stderr stdout; do
