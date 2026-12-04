@@ -37,13 +37,13 @@ const TABS: TabDefinition[] = [
     label: "Dashboard",
     note: "Portfolio totals and recent records",
     icon: LayoutDashboard,
-    heading: "Portfolio totals, read live.",
+    heading: "Portfolio totals at a glance.",
     description:
-      "Active rentals, sale inventory, buyers, and renters at a glance, pulled from your Firestore collections.",
+      "See how rental, sale, buyer, and renter totals are grouped. Values shown here are sample records, not live account data.",
     metrics: [
       { label: "Properties", value: "24", note: "14 sell, 10 rent" },
       { label: "Clients", value: "38", note: "22 buyers, 16 renters" },
-      { label: "Strong fits", value: "12", note: "Across open cases" },
+      { label: "For sale", value: "14", note: "Listings offered for sale" },
     ],
     rows: [
       { left: "DHA Phase 6, 1 Kanal House", right: "PKR 4.25 Crore" },
@@ -67,7 +67,7 @@ const TABS: TabDefinition[] = [
     rows: [
       { left: "Bedrooms", right: "2 to 5 Bed D/D" },
       { left: "Owner terms", right: "Stored inline" },
-      { left: "Smart skipping", right: "Plots and shops" },
+      { left: "Statuses", right: "Available, sold, rented" },
     ],
   },
   {
@@ -77,11 +77,11 @@ const TABS: TabDefinition[] = [
     icon: Users,
     heading: "Follow-up stays separate from fit.",
     description:
-      "Track whether a buyer or renter is New, Contacted, Negotiating, Closed, or Lost while matching against live listings.",
+      "Track whether a buyer or renter is New, Contacted, Negotiating, Closed, or Lost. Mobile matching compares purpose, type, budget, and bedrooms.",
     metrics: [
       { label: "Stages", value: "5", note: "New to closed" },
       { label: "Intents", value: "2", note: "Buy or rent" },
-      { label: "Match check", value: "5/5", note: "Transparent reasons" },
+      { label: "Match criteria", value: "4", note: "Mobile app" },
     ],
     rows: [
       { left: "Tariq Mahmood (Negotiating)", right: "PKR 4.50 Crore" },
@@ -92,15 +92,15 @@ const TABS: TabDefinition[] = [
   {
     id: "preferences",
     label: "Preferences",
-    note: "Appearance and shared accents",
+    note: "Appearance and accent colors",
     icon: SlidersHorizontal,
-    heading: "Appearance that follows you.",
+    heading: "Appearance for this workspace.",
     description:
-      "Switch between light, dark, or system mode and pick from six accents shared with the Flutter apps.",
+      "Choose light, dark, or system mode and one of six accent colors for the web workspace.",
     metrics: [
-      { label: "Accents", value: "6", note: "Shared with mobile" },
+      { label: "Accents", value: "6", note: "Web workspace" },
       { label: "Modes", value: "3", note: "Light, dark, system" },
-      { label: "Backend", value: "Sync", note: "Firebase profile" },
+      { label: "Saved", value: "Yes", note: "Web account" },
     ],
     rows: [
       { left: "Web workspace", right: "Next.js App Router" },
@@ -265,7 +265,7 @@ export function WorkspaceShowcase() {
             </Link>
 
             <p className="mt-5 ef-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ef-faint)]">
-              Open Preferences to try the shared accent picker.
+              Appearance preferences are saved with your web account.
             </p>
           </div>
 
@@ -478,7 +478,7 @@ export function WorkspaceShowcase() {
                           strokeWidth={2}
                           aria-hidden="true"
                         />
-                        Accent and appearance sync to the same Flutter profile.
+                        Appearance preferences are saved with this web account.
                       </p>
                     </>
                   ) : (
@@ -561,7 +561,7 @@ export function WorkspaceShowcase() {
                   className="h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: accentValue }}
                 />
-                Firestore connected
+                Example data
               </span>
               <span className="ef-mono text-[8px] uppercase tracking-[0.12em] text-[var(--ws-muted)]">
                 Sample preview

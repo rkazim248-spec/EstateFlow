@@ -18,9 +18,9 @@ const previewPanels: Record<
 > = {
   dashboard: {
     image: "/images/dashboard-preview.jpg",
-    kicker: "Live portfolio",
+    kicker: "Sample portfolio",
     title: "At a glance",
-    caption: "Totals and portfolio value, read live from Firebase.",
+    caption: "Illustrative totals. Your signed-in workspace shows live counts.",
   },
   properties: {
     image: "/images/properties-preview.jpg",
@@ -38,7 +38,7 @@ const previewPanels: Record<
     image: "/images/settings-preview.jpg",
     kicker: "Your workspace",
     title: "Make it yours",
-    caption: "Theme and accent choices apply across the whole app.",
+    caption: "Theme and accent choices are saved for the web account.",
   },
 };
 
@@ -105,7 +105,7 @@ export function ProductPreview() {
                 </div>
                 <span className="preview-pill">
                   <span />
-                  Firebase connected
+                  Sample data
                 </span>
               </div>
               <div className="preview-grid">

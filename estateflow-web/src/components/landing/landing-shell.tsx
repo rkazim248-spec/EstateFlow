@@ -1,13 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import {
-  MotionConfig,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -17,24 +11,16 @@ import {
   Download,
   Layers,
   LockKeyhole,
-  Menu,
   Monitor,
   ShieldCheck,
   Smartphone,
-  X,
 } from "lucide-react";
 
-import { EstateFlowLogo } from "@/components/brand/estateflow-logo";
 import { MatchExplorer } from "@/components/landing/match-explorer";
 import { WorkspaceShowcase } from "@/components/landing/workspace-showcase";
+import { SiteFooter } from "@/components/public/site-footer";
+import { SiteHeader } from "@/components/public/site-header";
 import { useAuth } from "@/lib/auth";
-
-const NAV_LINKS = [
-  { href: "#matching", label: "Matching" },
-  { href: "#architecture", label: "Architecture" },
-  { href: "#workspace", label: "Workspace" },
-  { href: "/downloads", label: "Downloads" },
-] as const;
 
 const AREA_UNITS = ["Marla", "Kanal", "Sqft", "Sqyd", "Acre"] as const;
 const PRICE_UNITS = ["Thousand", "Lakh", "Crore"] as const;
@@ -46,7 +32,7 @@ const FAQS = [
   },
   {
     q: "How does property to client matching work?",
-    a: "EstateFlow checks five recorded dimensions: purpose, property type, normalized PKR budget, location text, and bedroom requirements. It shows the exact reason and blocker for every result instead of hiding behind an opaque score.",
+    a: "The mobile app checks purpose, property type, normalized PKR budget, and bedroom requirements. Location stays visible as context for follow-up, but it is not currently a pass/fail matching rule.",
   },
   {
     q: "Do the web app, Android APK, and desktop builds stay in sync?",
@@ -81,154 +67,14 @@ const SURFACES = [
   },
 ] as const;
 
-const FOOTER_GROUPS = [
-  {
-    title: "Product",
-    links: [
-      { href: "/features", label: "Features" },
-      { href: "/workspace", label: "Workspace" },
-      { href: "/downloads", label: "Downloads" },
-      { href: "#matching", label: "Matching" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { href: "/about", label: "About" },
-      { href: "/contact", label: "Contact" },
-      { href: "#architecture", label: "Architecture" },
-      { href: "/login", label: "Sign in" },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { href: "/privacy", label: "Privacy" },
-      { href: "/terms", label: "Terms" },
-    ],
-  },
-] as const;
-
 export function LandingShell() {
   const { user } = useAuth();
-  const appHref = user ? "/dashboard" : "/login";
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 24);
-  });
+  const startHref = user ? "/dashboard" : "/signup";
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="ef-landing min-h-[100dvh] selection:bg-[#0866F5] selection:text-white">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0866F5] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
-        >
-          Skip to content
-        </a>
-
-        {/* Floating ledger navigation */}
-        <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
-          <div
-            className={`mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-4 rounded-full border px-3 pl-4 transition-all duration-300 sm:pl-5 ${
-              scrolled || menuOpen
-                ? "border-[var(--ef-line-strong)] bg-[#0B0907]/90 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl"
-                : "border-[var(--ef-line)] bg-[#0B0907]/55 backdrop-blur-md"
-            }`}
-          >
-            <EstateFlowLogo variant="compact" height={30} href="/" tone="dark" />
-
-            <nav
-              aria-label="Primary navigation"
-              className="hidden items-center gap-1 md:flex"
-            >
-              {NAV_LINKS.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="rounded-full px-3.5 py-2 text-[13px] text-[var(--ef-muted)] transition-colors hover:bg-white/[0.04] hover:text-[var(--ef-ink)]"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="hidden items-center gap-2 md:flex">
-              <Link
-                href="/login"
-                className="rounded-full px-3 py-2 text-[13px] font-medium text-[var(--ef-muted)] transition-colors hover:text-[var(--ef-ink)]"
-              >
-                Sign in
-              </Link>
-              <Link
-                href={appHref}
-                className="group inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0866F5] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1E78FF]"
-              >
-                <span>Open workspace</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                  strokeWidth={1.8}
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ef-line-strong)] text-[var(--ef-ink)] md:hidden"
-            >
-              {menuOpen ? (
-                <X className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-              ) : (
-                <Menu className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-              )}
-            </button>
-          </div>
-
-          {menuOpen && (
-            <div className="mx-auto mt-2 max-w-[1280px] rounded-2xl border border-[var(--ef-line-strong)] bg-[#100D0A] p-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] md:hidden">
-              <nav aria-label="Mobile navigation" className="flex flex-col">
-                {NAV_LINKS.map((item) => (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between border-b border-[var(--ef-line)] py-3 text-sm text-[var(--ef-ink-soft)] last:border-b-0 hover:text-white"
-                  >
-                    <span>{item.label}</span>
-                    <ArrowUpRight
-                      className="h-4 w-4 text-[var(--ef-faint)]"
-                      strokeWidth={1.6}
-                      aria-hidden="true"
-                    />
-                  </Link>
-                ))}
-              </nav>
-              <div className="mt-4 flex items-center gap-2">
-                <Link
-                  href="/login"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[var(--ef-line-strong)] text-center text-sm font-medium text-[var(--ef-ink-soft)]"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href={appHref}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#0866F5] text-center text-sm font-semibold text-white"
-                >
-                  Open workspace
-                </Link>
-              </div>
-            </div>
-          )}
-        </header>
+        <SiteHeader />
 
         <main id="main-content">
           {/* Hero: a property record as the opening spread */}
@@ -276,17 +122,17 @@ export function LandingShell() {
                 </h1>
 
                 <p className="mt-6 max-w-[46ch] text-[15px] leading-relaxed text-[var(--ef-muted)] sm:text-base">
-                  Marla and Kanal inventory, normalized PKR budgets, and matches
-                  that explain themselves. One shared workspace across web,
-                  desktop, and Android.
+                  Marla and Kanal inventory, normalized PKR budgets, and clear
+                  property-to-client matches. Web, desktop, and Android share
+                  the same records.
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <Link
-                    href={appHref}
+                    href={startHref}
                     className="group inline-flex h-12 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-[#0866F5] px-6 text-sm font-semibold text-white shadow-[0_18px_40px_-18px_rgba(8,102,245,0.9)] transition-colors hover:bg-[#1E78FF]"
                   >
-                    <span>Open workspace</span>
+                    <span>{user ? "Open workspace" : "Create account"}</span>
                     <ArrowRight
                       className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                       strokeWidth={1.8}
@@ -297,7 +143,7 @@ export function LandingShell() {
                     href="#matching"
                     className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-[var(--ef-line-strong)] px-5 text-sm font-medium text-[var(--ef-ink-soft)] transition-colors hover:border-[var(--ef-ink)] hover:text-white"
                   >
-                    See a live match
+                    Explore an example
                   </a>
                 </div>
               </motion.div>
@@ -316,7 +162,7 @@ export function LandingShell() {
                 <figure className="relative">
                   <div className="flex items-center justify-between border-b border-[var(--ef-line)] pb-3">
                     <span className="ef-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ef-muted)]">
-                      Record 024 / DHA Phase 6
+                      Example listing / DHA Phase 6
                     </span>
                     <span className="ef-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ef-accent-bright)]">
                       For sale
@@ -354,14 +200,14 @@ export function LandingShell() {
                         </span>
                         <div>
                           <p className="ef-mono text-[9px] uppercase tracking-[0.16em] text-[var(--ef-muted)]">
-                            Client fit
+                            Example fit
                           </p>
                           <p className="text-xs font-medium text-white">
-                            Tariq Mahmood
+                            Buyer requirement
                           </p>
                         </div>
                       </div>
-                      <span className="ef-mono text-sm text-[#8DB3FF]">5/5</span>
+                      <span className="ef-mono text-sm text-[#8DB3FF]">4/4</span>
                     </div>
                   </div>
 
@@ -467,9 +313,9 @@ export function LandingShell() {
                   </span>
                 </h2>
                 <p className="mt-5 max-w-[54ch] text-[15px] leading-relaxed text-[var(--ef-muted)]">
-                  Every module shares one schema across web, desktop, and Android,
-                  so teams never re-enter inventory or guess a currency
-                  conversion.
+                  Every module shares the same property and client records
+                  across web, desktop, and Android, with PKR units normalized
+                  for comparison.
                 </p>
               </div>
 
@@ -575,10 +421,12 @@ export function LandingShell() {
                     />
                   </div>
                   <h3 className="ef-display mt-8 text-2xl leading-tight text-[var(--ef-ink)]">
-                    Fields that know the property type.
+                    One listing format for every property type.
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--ef-muted)]">
-                    Plots, shops, and offices skip bedroom prompts automatically.
+                    Keep purpose, area, price, location, owner details, and
+                    status together for houses, apartments, plots, shops, and
+                    offices.
                   </p>
                   <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
                     {["House", "Apartment", "Plot", "Shop", "Office"].map(
@@ -662,11 +510,11 @@ export function LandingShell() {
                     </span>
                   </div>
                   <h3 className="ef-display mt-8 text-2xl leading-tight text-[var(--ef-ink)]">
-                    Owner-scoped by rule.
+                    Records stay associated with an owner.
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--ef-muted)]">
-                    Every read, create, update, and delete is checked against the
-                    signed-in owner.
+                    New property and client records include the signed-in
+                    user&apos;s ownerId. Firestore rules control data access.
                   </p>
                   <div className="mt-auto pt-5">
                     <div className="flex items-center gap-2 rounded-lg border border-[var(--ef-line)] bg-[#0B0907] px-3 py-2.5">
@@ -676,7 +524,7 @@ export function LandingShell() {
                         aria-hidden="true"
                       />
                       <code className="ef-mono overflow-x-auto text-[9px] text-[var(--ef-muted)]">
-                        request.auth.uid == resource.data.ownerId
+                        ownerId: signedInUser.uid
                       </code>
                     </div>
                   </div>
@@ -752,7 +600,7 @@ export function LandingShell() {
                       aria-hidden="true"
                       className="h-1.5 w-1.5 rounded-full bg-[#6EA0FF]"
                     />
-                    Live
+                    Shared data
                   </span>
                 </div>
 
@@ -803,7 +651,7 @@ export function LandingShell() {
                     One Firestore ledger
                   </p>
                   <p className="mt-1 ef-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ef-faint)]">
-                    ownerId scoped
+                    ownerId recorded
                   </p>
                 </div>
 
@@ -816,7 +664,7 @@ export function LandingShell() {
                       aria-hidden="true"
                       className="h-1.5 w-1.5 rounded-full bg-[#6EA0FF]"
                     />
-                    In sync
+                    Same records
                   </span>
                 </div>
               </div>
@@ -888,10 +736,10 @@ export function LandingShell() {
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
-                  href={appHref}
+                  href={startHref}
                   className="group inline-flex h-12 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-[#0B0907] px-6 text-sm font-semibold text-[var(--ef-ink)] transition-colors hover:bg-[#1A1611]"
                 >
-                  <span>Open workspace</span>
+                  <span>{user ? "Open workspace" : "Create account"}</span>
                   <ArrowRight
                     className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                     strokeWidth={1.8}
@@ -914,58 +762,7 @@ export function LandingShell() {
           </section>
         </main>
 
-        <footer className="bg-[#080605] pt-16 pb-8">
-          <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-            <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-              <div>
-                <EstateFlowLogo
-                  variant="compact"
-                  height={30}
-                  href="/"
-                  tone="dark"
-                />
-                <p className="mt-4 max-w-[32ch] text-sm leading-relaxed text-[var(--ef-muted)]">
-                  Property and client management for Pakistani real estate. Find,
-                  manage, and grow on one shared record.
-                </p>
-                <p className="mt-5 ef-mono text-[9px] uppercase tracking-[0.18em] text-[var(--ef-faint)]">
-                  Find · Manage · Grow
-                </p>
-              </div>
-
-              {FOOTER_GROUPS.map((group) => (
-                <div key={group.title}>
-                  <p className="ef-mono text-[9px] font-medium uppercase tracking-[0.18em] text-[var(--ef-faint)]">
-                    {group.title}
-                  </p>
-                  <nav
-                    aria-label={`${group.title} links`}
-                    className="mt-4 flex flex-col gap-2.5"
-                  >
-                    {group.links.map((link) => (
-                      <Link
-                        key={link.label}
-                        href={link.href}
-                        className="w-fit text-sm text-[var(--ef-muted)] transition-colors hover:text-[var(--ef-ink)]"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </nav>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-14 flex flex-col gap-3 border-t border-[var(--ef-line)] pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="ef-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ef-faint)]">
-                © {new Date().getFullYear()} EstateFlow. All rights reserved.
-              </p>
-              <p className="ef-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ef-faint)]">
-                Built for property desks in Pakistan.
-              </p>
-            </div>
-          </div>
-        </footer>
+        <SiteFooter />
       </div>
     </MotionConfig>
   );

@@ -12,9 +12,7 @@ import {
 } from "lucide-react";
 
 import {
-  assessMatch,
   compareBedrooms,
-  locationMatches,
   purposeMatches,
 } from "@/lib/matching";
 import {
@@ -37,7 +35,7 @@ const SCENARIOS: SampleScenario[] = [
   {
     id: "dha-house",
     tabLabel: "DHA Phase 6 Villa",
-    summary: "All five dimensions align within budget",
+    summary: "Purpose, type, budget, and bedroom details align",
     property: {
       id: "sample-prop-1",
       name: "Corner Designer House, Street 14",
@@ -82,7 +80,7 @@ const SCENARIOS: SampleScenario[] = [
   {
     id: "clifton-apartment",
     tabLabel: "Clifton 3 Bed Rental",
-    summary: "Catches the monthly PKR rent gap immediately",
+    summary: "The normalized monthly budget is below the asking rent",
     property: {
       id: "sample-prop-2",
       name: "Sea-View Residence, Floor 6",
@@ -127,7 +125,7 @@ const SCENARIOS: SampleScenario[] = [
   {
     id: "bahria-plot",
     tabLabel: "Bahria 10 Marla Plot",
-    summary: "Surfaces the location mismatch before a site visit",
+    summary: "Location is visible for follow-up, not used as a match filter",
     property: {
       id: "sample-prop-3",
       name: "Sector E Residential Plot",
@@ -173,27 +171,73 @@ const SCENARIOS: SampleScenario[] = [
 
 const DIMENSIONS = [
   { label: "Purpose", note: "Buy or rent" },
-  { label: "Category", note: "Property type" },
+  { label: "Property type", note: "Category" },
   { label: "Budget", note: "Normalized PKR" },
-  { label: "Location", note: "Area match" },
   { label: "Bedrooms", note: "Configuration" },
 ] as const;
+
+interface MatchCheck {
+  passed: boolean;
+  reason: string;
+  needsConfirmation?: boolean;
+}
+
+function evaluateScenario(scenario: SampleScenario) {
+  const { property, client } = scenario;
+  const bedroomCheck = compareBedrooms(property, client);
+  const checks: MatchCheck[] = [
+    {
+      passed: purposeMatches(property, client),
+      reason:
+        property.purpose === "Rent"
+          ? "The property is for rent and the client wants to rent."
+          : "The property is for sale and the client wants to buy.",
+    },
+    {
+      passed: property.type === client.type,
+      reason:
+        property.type === client.type
+          ? `Both records are for ${property.type.toLowerCase()}.`
+          : `The client wants a ${client.type.toLowerCase()}, not a ${property.type.toLowerCase()}.`,
+    },
+    {
+      passed: property.normalizedPrice <= client.normalizedBudget,
+      reason:
+        property.normalizedPrice <= client.normalizedBudget
+          ? "The normalized PKR budget covers the asking price."
+          : "The normalized PKR asking price is above the client's budget.",
+    },
+    {
+      passed: bedroomCheck.compatible,
+      reason: bedroomCheck.reason,
+      needsConfirmation: bedroomCheck.indeterminate,
+    },
+  ];
+  const score = checks.filter((check) => check.passed).length;
+  const needsConfirmation = checks.some(
+    (check) => check.passed && check.needsConfirmation === true,
+  );
+
+  return {
+    checks,
+    score,
+    maxScore: checks.length,
+    needsConfirmation,
+    label:
+      score < checks.length
+        ? "Needs review"
+        : needsConfirmation
+          ? "Confirm details"
+          : "Criteria fit",
+  };
+}
 
 export function MatchExplorer() {
   const [selectedId, setSelectedId] = useState<string>(SCENARIOS[0].id);
   const scenario =
     SCENARIOS.find((item) => item.id === selectedId) ?? SCENARIOS[0];
-  const assessment = assessMatch(scenario.property, scenario.client);
-  const bedroomCheck = compareBedrooms(scenario.property, scenario.client);
-  const isStrong = assessment.label === "Strong Match";
-
-  const passes = [
-    purposeMatches(scenario.property, scenario.client),
-    scenario.property.type === scenario.client.type,
-    scenario.property.normalizedPrice <= scenario.client.normalizedBudget,
-    locationMatches(scenario.property.location, scenario.client.location),
-    bedroomCheck.compatible,
-  ];
+  const assessment = evaluateScenario(scenario);
+  const isStrong = assessment.label === "Criteria fit";
 
   const stampClass = isStrong
     ? "border-[#6EA0FF]/40 bg-[#0866F5]/15 text-[#8DB3FF]"
@@ -208,7 +252,7 @@ export function MatchExplorer() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[62ch]">
             <p className="ef-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--ef-accent-bright)]">
-              Match engine / five dimensions
+              Mobile matching / four checks
             </p>
             <h2 className="ef-display mt-4 text-4xl leading-[0.96] text-[var(--ef-ink)] sm:text-6xl">
               A match you can
@@ -218,9 +262,9 @@ export function MatchExplorer() {
               </span>
             </h2>
             <p className="mt-5 max-w-[54ch] text-[15px] leading-relaxed text-[var(--ef-muted)]">
-              Every listing and client is compared on five concrete dimensions
-              using normalized PKR figures. No hidden scores, just clear reasons
-              and blockers.
+              The mobile app compares purpose, property type, normalized PKR
+              budget, and bedroom requirements. Location stays visible as
+              context, not a pass/fail filter.
             </p>
           </div>
 
@@ -230,7 +274,7 @@ export function MatchExplorer() {
               className="h-1.5 w-1.5 rounded-full bg-[#6EA0FF]"
             />
             <span className="ef-mono text-[9px] uppercase tracking-[0.16em] text-[var(--ef-faint)]">
-              Rule-based / no predictive model
+              Example data / not live
             </span>
           </div>
         </div>
@@ -240,18 +284,18 @@ export function MatchExplorer() {
           <div className="lg:col-span-4">
             <div className="flex items-center justify-between border-b border-[var(--ef-line)] pb-3">
               <span className="ef-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ef-muted)]">
-                Open cases
+                Example cases
               </span>
               <span className="ef-mono text-[10px] text-[var(--ef-faint)]">
-                03 samples
+                03 examples
               </span>
             </div>
 
             <div className="mt-3 space-y-2" role="group" aria-label="Sample match cases">
               {SCENARIOS.map((item, index) => {
                 const active = item.id === scenario.id;
-                const itemAssessment = assessMatch(item.property, item.client);
-                const itemStrong = itemAssessment.label === "Strong Match";
+                const itemAssessment = evaluateScenario(item);
+                const itemStrong = itemAssessment.label === "Criteria fit";
 
                 return (
                   <button
@@ -287,7 +331,7 @@ export function MatchExplorer() {
                             : "border-[#D9A45B]/40 bg-[#D9A45B]/10 text-[#E5BE85]"
                         }`}
                       >
-                        {itemAssessment.score}/5
+                        {itemAssessment.score}/{itemAssessment.maxScore}
                       </span>
                     </div>
                     <p className="mt-2 pl-6 text-xs leading-relaxed text-[var(--ef-muted)]">
@@ -318,8 +362,8 @@ export function MatchExplorer() {
                 strokeWidth={1.6}
                 aria-hidden="true"
               />
-              Scored from stored fields only. No ranking is inferred from
-              availability or conversation status.
+              Example comparisons use recorded fields only. Availability and
+              follow-up status do not affect the fit.
             </p>
           </div>
 
@@ -334,7 +378,7 @@ export function MatchExplorer() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ef-line)] px-5 py-4 sm:px-6">
               <div className="flex items-center gap-3">
                 <span className="ef-mono text-[9px] uppercase tracking-[0.16em] text-[var(--ef-faint)]">
-                  Case file /{" "}
+                  Example /{" "}
                   {String(
                     SCENARIOS.findIndex((item) => item.id === scenario.id) + 1,
                   ).padStart(2, "0")}
@@ -377,7 +421,7 @@ export function MatchExplorer() {
                 </div>
                 <div className="rounded-xl border border-[var(--ef-line)] bg-[#0B0907] px-4 py-3 text-right">
                   <p className="ef-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ef-faint)]">
-                    Dimensions met
+                    Checks passed
                   </p>
                   <p className="mt-1 ef-mono text-2xl text-[var(--ef-ink)]">
                     {assessment.score}
@@ -486,15 +530,15 @@ export function MatchExplorer() {
                     Dimension ledger
                   </p>
                   <p className="ef-mono text-[9px] text-[var(--ef-faint)]">
-                    {assessment.score} of 5 met
+                    {assessment.score} of {assessment.maxScore} passed
                   </p>
                 </div>
 
                 <div className="mt-3 divide-y divide-[var(--ef-line)] border-y border-[var(--ef-line)]">
                   {DIMENSIONS.map((dimension, index) => {
-                    const passed = passes[index];
-                    const confirm =
-                      index === 4 && bedroomCheck.indeterminate && passed;
+                    const check = assessment.checks[index];
+                    const passed = check.passed;
+                    const confirm = passed && check.needsConfirmation;
 
                     return (
                       <div
@@ -540,7 +584,7 @@ export function MatchExplorer() {
                             ) : null}
                           </div>
                           <p className="mt-1 text-xs leading-relaxed text-[var(--ef-muted)]">
-                            {assessment.reasons[index]}
+                            {check.reason}
                           </p>
                         </div>
                       </div>
