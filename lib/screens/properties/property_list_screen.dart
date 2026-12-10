@@ -14,6 +14,8 @@ import '../../services/client_repository.dart';
 
 import '../../services/property_repository.dart';
 
+import '../../widgets/property_share_sheet.dart';
+
 import '../../widgets/status_chip.dart';
 
 import 'property_detail_screen.dart';
@@ -144,13 +146,32 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
       MaterialPageRoute<void>(
 
-        builder: (_) => PropertyDetailScreen(property: property),
+        builder: (_) => PropertyDetailScreen(
+          property: property,
+          repository: _repository,
+        ),
 
       ),
 
     );
 
   }
+
+  Future<void> _showShare(Property property) {
+
+    return showPropertyShareSheet(
+
+      context,
+
+      property: property,
+
+      repository: _repository,
+
+    );
+
+  }
+
+
 
 
 
@@ -244,7 +265,11 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
       isScrollControlled: true,
 
-      builder: (context) => _MatchSheet(property: property, matches: matches),
+      builder: (context) => _MatchSheet(
+        property: property,
+        matches: matches,
+        repository: _repository,
+      ),
 
     );
 
@@ -486,6 +511,8 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
                       onMatch: () => _showMatches(property),
 
+                      onShare: () => _showShare(property),
+
                     );
 
                   },
@@ -524,6 +551,8 @@ class _PropertyCard extends StatelessWidget {
 
     required this.onMatch,
 
+    required this.onShare,
+
   });
 
 
@@ -537,6 +566,8 @@ class _PropertyCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   final VoidCallback onMatch;
+
+  final VoidCallback onShare;
 
 
 
@@ -706,6 +737,16 @@ class _PropertyCard extends StatelessWidget {
 
                   ),
 
+                  TextButton.icon(
+
+                    onPressed: onShare,
+
+                    icon: const Icon(Icons.share_outlined, size: 18),
+
+                    label: const Text('Share'),
+
+                  ),
+
                   IconButton(
 
                     onPressed: onDelete,
@@ -788,30 +829,34 @@ class _MiniChip extends StatelessWidget {
 
 
 
-Future<void> _sharePropertyToClient(BuildContext context, Property property, Client client) async {
-  final buffer = StringBuffer();
-  buffer.writeln('Property: ${property.name}');
-  buffer.writeln('Purpose: ${property.purpose}');
-  buffer.writeln('Type: ${property.type}');
-  buffer.writeln('Bedrooms: ${property.resolvedBedrooms}');
-  buffer.writeln('Area: ${property.areaLabel}');
-  buffer.writeln('Price: ${property.priceLabel}');
-  if (property.location.isNotEmpty) {
-    buffer.writeln('Location: ${property.location}');
-  }
-  buffer.writeln('Status: ${property.status}');
-
-  final text = buffer.toString();
-  final phone = client.phone.replaceAll(RegExp(r'[^0-9]'), '');
-  final uri = phone.isNotEmpty
-      ? Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(text)}')
-      : Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
+Future<void> _sharePropertyToClient(
+  BuildContext context,
+  Property property,
+  Client client,
+  PropertyRepository repository,
+) async {
   try {
+    final link = await repository.ensureShareLink(property);
+    if (!context.mounted) return;
+
+    // Deliberately uses the public link instead of owner/broker phone numbers.
+    final text = [
+      property.name,
+      if (property.location.isNotEmpty) property.location,
+      property.priceLabel,
+      '',
+      link.url,
+    ].join('\n');
+
+    final phone = client.phone.replaceAll(RegExp(r'[^0-9]'), '');
+    final uri = phone.isNotEmpty
+        ? Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(text)}')
+        : Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
     await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (e) {
+  } catch (error) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not open share: $e')),
+        SnackBar(content: Text('Could not share the property: $error')),
       );
     }
   }
@@ -819,13 +864,19 @@ Future<void> _sharePropertyToClient(BuildContext context, Property property, Cli
 
 class _MatchSheet extends StatelessWidget {
 
-  const _MatchSheet({required this.property, required this.matches});
+  const _MatchSheet({
+    required this.property,
+    required this.matches,
+    required this.repository,
+  });
 
 
 
   final Property property;
 
   final List<Client> matches;
+
+  final PropertyRepository repository;
 
 
 
@@ -943,7 +994,12 @@ class _MatchSheet extends StatelessWidget {
                           IconButton(
                             icon: const Icon(Icons.share_outlined, size: 18),
                             tooltip: 'Share property details',
-                            onPressed: () => _sharePropertyToClient(context, property, client),
+                            onPressed: () => _sharePropertyToClient(
+                              context,
+                              property,
+                              client,
+                              repository,
+                            ),
                           ),
                           StatusChip(status: client.status),
                         ],

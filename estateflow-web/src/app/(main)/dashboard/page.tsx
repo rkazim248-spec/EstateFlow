@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   ArrowRight,
   Building2,
   Home,
   KeyRound,
   Plus,
+  Share2,
   Tag,
   Users,
   UserCheck,
@@ -16,6 +18,8 @@ import { useAuth } from "@/lib/auth";
 import { useData } from "@/lib/data-context";
 import { formatAmountWithUnit, formatPkr, relativeDate } from "@/lib/money";
 import { Badge, Button, Card, EmptyState, InlineNotice, PageHeader, SectionHeading, Skeleton, statusTone } from "@/components/ui";
+import { PropertyShareDialog } from "@/components/properties/property-share-dialog";
+import type { PropertyRecord } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
 function sortRecent<T extends { createdAt: Date | null; name: string }>(items: T[]): T[] {
@@ -73,6 +77,7 @@ export default function DashboardPage() {
   const { user, profile } = useAuth();
   const { properties, clients, propertiesLoading, clientsLoading, error, retry } =
     useData();
+  const [shareTarget, setShareTarget] = useState<PropertyRecord | null>(null);
 
   const loading = propertiesLoading || clientsLoading;
   const propertyList = properties ?? [];
@@ -87,6 +92,9 @@ export default function DashboardPage() {
 
   const recentProperties = sortRecent(propertyList).slice(0, 4);
   const recentClients = sortRecent(clientList).slice(0, 4);
+  const shareProperty = shareTarget
+    ? propertyList.find((property) => property.id === shareTarget.id) ?? shareTarget
+    : null;
   const firstName =
     (profile?.name || (user?.user_metadata?.full_name as string) || "").trim().split(/\s+/)[0] || null;
 
@@ -232,29 +240,39 @@ export default function DashboardPage() {
               <ul>
                 {recentProperties.map((property) => (
                   <li key={property.id}>
-                    <Link
-                      href={`/properties/${property.id}`}
-                      className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-[13px] font-medium text-ink">
-                          {property.name}
-                        </p>
-                        <p className="mt-0.5 truncate text-[11px] text-muted">
-                          {property.location || "No location"} · {property.type}
-                        </p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-[12px] font-medium text-ink tnum">
-                          {formatAmountWithUnit(property.price, property.priceUnit)}
-                        </p>
-                        <p className="mt-0.5 text-[10px] text-muted">
-                          {property.createdAt
-                            ? relativeDate(property.createdAt)
-                            : property.status}
-                        </p>
-                      </div>
-                    </Link>
+                    <div className="flex items-center gap-1">
+                      <Link
+                        href={`/properties/${property.id}`}
+                        className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-medium text-ink">
+                            {property.name}
+                          </p>
+                          <p className="mt-0.5 truncate text-[11px] text-muted">
+                            {property.location || "No location"} · {property.type}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-[12px] font-medium text-ink tnum">
+                            {formatAmountWithUnit(property.price, property.priceUnit)}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-muted">
+                            {property.createdAt
+                              ? relativeDate(property.createdAt)
+                              : property.status}
+                          </p>
+                        </div>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setShareTarget(property)}
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+                        aria-label={`Share ${property.name}`}
+                      >
+                        <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -348,6 +366,12 @@ export default function DashboardPage() {
           ? "Listening for changes in Firestore…"
           : `${totalProperties} propert${totalProperties === 1 ? "y" : "ies"} · ${totalClients} client${totalClients === 1 ? "" : "s"} · prices normalised to ${formatPkr(100_000)} per Lakh.`}
       </p>
+
+      <PropertyShareDialog
+        property={shareProperty}
+        open={Boolean(shareTarget)}
+        onClose={() => setShareTarget(null)}
+      />
     </div>
   );
 }

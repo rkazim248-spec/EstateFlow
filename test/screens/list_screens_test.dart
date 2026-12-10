@@ -78,6 +78,7 @@ void main() {
       expect(find.text('View'), findsOneWidget);
       expect(find.text('Edit'), findsOneWidget);
       expect(find.text('Match'), findsOneWidget);
+      expect(find.text('Share'), findsOneWidget);
     });
 
     testWidgets('filters by the search query', (tester) async {

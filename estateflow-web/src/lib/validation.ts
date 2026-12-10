@@ -38,6 +38,15 @@ function numericString(label: string, unitHint?: string) {
     );
 }
 
+export function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export const propertyFormSchema = z
   .object({
     name: z
@@ -70,6 +79,25 @@ export const propertyFormSchema = z
         "Enter a valid phone number, for example +92 300 1234567.",
       ),
     ownerCondition: z.string().trim().max(2000, "Keep conditions under 2,000 characters.").default(""),
+    description: z.string().trim().max(4000, "Keep the description under 4,000 characters.").default(""),
+    bathrooms: z
+      .string()
+      .trim()
+      .max(30, "Keep the bathroom count under 30 characters.")
+      .default("")
+      .refine(
+        (value) => value === "" || /^\d+(?:\.\d+)?$/.test(value),
+        "Enter a number, for example 2.",
+      ),
+    imageUrl: z
+      .string()
+      .trim()
+      .max(2048, "Keep the image URL under 2,048 characters.")
+      .default("")
+      .refine(
+        (value) => value === "" || isHttpUrl(value),
+        "Enter a complete http:// or https:// image URL.",
+      ),
   })
   .superRefine((values, ctx) => {
     if (typeUsesBedrooms(values.type)) {

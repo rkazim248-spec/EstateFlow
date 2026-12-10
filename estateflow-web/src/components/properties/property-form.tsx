@@ -55,6 +55,9 @@ function defaultsFor(property?: PropertyRecord): PropertyFormValues {
     ownerName: property?.ownerName ?? "",
     ownerPhone: property?.ownerPhone ?? "",
     ownerCondition: property?.ownerCondition ?? "",
+    description: property?.description ?? "",
+    bathrooms: property?.bathrooms ?? "",
+    imageUrl: property?.imageUrl ?? "",
   };
 }
 
@@ -466,6 +469,67 @@ export function PropertyForm({
                 placeholder="e.g. Advance payment required; vacant possession from March."
                 aria-invalid={Boolean(errors.ownerCondition)}
                 {...register("ownerCondition")}
+              />
+            </Field>
+          </div>
+        </Card>
+
+        <Card className="p-4 sm:p-5">
+          <SectionHeading
+            title="Public listing details"
+            description="Optional copy and an external image URL. These fields appear on the public share page when you create a link; Storage is not required."
+          />
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Field
+              label="Bathrooms"
+              htmlFor="property-bathrooms"
+              error={errors.bathrooms?.message}
+              hint="Optional. Use a number, for example 2."
+              optional
+            >
+              <Input
+                id="property-bathrooms"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step="any"
+                placeholder="e.g. 2"
+                aria-invalid={Boolean(errors.bathrooms)}
+                {...register("bathrooms")}
+              />
+            </Field>
+
+            <Field
+              label="Main image URL"
+              htmlFor="property-image-url"
+              error={errors.imageUrl?.message}
+              hint="Optional external http(s) image URL. Firebase Storage is not used."
+              optional
+            >
+              <Input
+                id="property-image-url"
+                type="url"
+                inputMode="url"
+                placeholder="https://example.com/property.jpg"
+                aria-invalid={Boolean(errors.imageUrl)}
+                {...register("imageUrl")}
+              />
+            </Field>
+
+            <Field
+              label="Description"
+              htmlFor="property-description"
+              error={errors.description?.message}
+              hint="Shown on the public page. Do not include private owner notes."
+              optional
+              className="sm:col-span-2"
+            >
+              <Textarea
+                id="property-description"
+                rows={4}
+                placeholder="Describe the property, its condition and key features."
+                aria-invalid={Boolean(errors.description)}
+                {...register("description")}
               />
             </Field>
           </div>

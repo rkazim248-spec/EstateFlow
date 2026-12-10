@@ -33,12 +33,16 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   final _ownerConditionController = TextEditingController();
   final _brokerNameController = TextEditingController();
   final _brokerPhoneController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _bathroomsController = TextEditingController();
+  final _imageUrlController = TextEditingController();
 
   late String _purpose = PropertyPurpose.rent;
   late String _type = PropertyType.values.first;
   late String _bedrooms = Bedrooms.values.first;
   late String _areaUnit = AreaUnit.values.first;
-  late String _priceUnit = PropertyPurpose.priceUnitsFor(PropertyPurpose.rent).first;
+  late String _priceUnit = PropertyPurpose.priceUnitsFor(PropertyPurpose.rent)
+      .first;
   late String _status = PropertyStatus.available;
 
   bool _busy = false;
@@ -55,22 +59,32 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
     _nameController.text = property.name;
     _customBedroomsController.text = property.customBedrooms;
-    _areaController.text =
-        property.area == 0 ? '' : property.area.toStringAsFixed(0);
-    _priceController.text =
-        property.price == 0 ? '' : property.price.toStringAsFixed(0);
+    _areaController.text = property.area == 0
+        ? ''
+        : property.area.toStringAsFixed(0);
+    _priceController.text = property.price == 0
+        ? ''
+        : property.price.toStringAsFixed(0);
     _locationController.text = property.location;
     _ownerNameController.text = property.ownerName;
     _ownerPhoneController.text = property.ownerPhone;
     _ownerConditionController.text = property.ownerCondition;
     _brokerNameController.text = property.brokerName;
     _brokerPhoneController.text = property.brokerPhone;
+    _descriptionController.text = property.description;
+    _bathroomsController.text = property.bathrooms;
+    _imageUrlController.text = property.imageUrl;
 
-    _purpose = property.purpose.isEmpty ? PropertyPurpose.rent : property.purpose;
+    _purpose = property.purpose.isEmpty
+        ? PropertyPurpose.rent
+        : property.purpose;
     _type = property.type.isEmpty ? PropertyType.values.first : property.type;
-    _bedrooms = property.bedrooms.isEmpty ? Bedrooms.values.first : property.bedrooms;
-    _areaUnit =
-        property.areaUnit.isEmpty ? AreaUnit.values.first : property.areaUnit;
+    _bedrooms = property.bedrooms.isEmpty
+        ? Bedrooms.values.first
+        : property.bedrooms;
+    _areaUnit = property.areaUnit.isEmpty
+        ? AreaUnit.values.first
+        : property.areaUnit;
     final priceUnits = PropertyPurpose.priceUnitsFor(_purpose);
     _priceUnit = priceUnits.contains(property.priceUnit)
         ? property.priceUnit
@@ -92,6 +106,9 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     _ownerConditionController.dispose();
     _brokerNameController.dispose();
     _brokerPhoneController.dispose();
+    _descriptionController.dispose();
+    _bathroomsController.dispose();
+    _imageUrlController.dispose();
     super.dispose();
   }
 
@@ -128,6 +145,13 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       ownerCondition: _ownerConditionController.text.trim(),
       brokerName: _brokerNameController.text.trim(),
       brokerPhone: _brokerPhoneController.text.trim(),
+      description: _descriptionController.text.trim(),
+      bathrooms: _bathroomsController.text.trim(),
+      imageUrl: _imageUrlController.text.trim(),
+      shareEnabled: widget.property?.shareEnabled ?? false,
+      shareToken: widget.property?.shareToken ?? '',
+      shareShowContact: widget.property?.shareShowContact ?? false,
+      shareUpdatedAt: widget.property?.shareUpdatedAt,
     );
 
     try {
@@ -200,7 +224,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                 prefixIcon: Icon(Icons.category_outlined),
               ),
               items: PropertyType.values
-                  .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+                  .map(
+                    (value) =>
+                        DropdownMenuItem(value: value, child: Text(value)),
+                  )
                   .toList(),
               onChanged: (value) => setState(() => _type = value ?? _type),
             ),
@@ -213,9 +240,13 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                 prefixIcon: Icon(Icons.bed_outlined),
               ),
               items: Bedrooms.values
-                  .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+                  .map(
+                    (value) =>
+                        DropdownMenuItem(value: value, child: Text(value)),
+                  )
                   .toList(),
-              onChanged: (value) => setState(() => _bedrooms = value ?? _bedrooms),
+              onChanged: (value) =>
+                  setState(() => _bedrooms = value ?? _bedrooms),
             ),
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
@@ -277,8 +308,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                     decoration: const InputDecoration(labelText: 'Unit'),
                     items: AreaUnit.values
                         .map(
-                          (value) =>
-                              DropdownMenuItem(value: value, child: Text(value)),
+                          (value) => DropdownMenuItem(
+                            value: value,
+                            child: Text(value),
+                          ),
                         )
                         .toList(),
                     onChanged: (value) =>
@@ -324,8 +357,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                     decoration: const InputDecoration(labelText: 'Unit'),
                     items: PropertyPurpose.priceUnitsFor(_purpose)
                         .map(
-                          (value) =>
-                              DropdownMenuItem(value: value, child: Text(value)),
+                          (value) => DropdownMenuItem(
+                            value: value,
+                            child: Text(value),
+                          ),
                         )
                         .toList(),
                     onChanged: (value) =>
@@ -342,9 +377,8 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                 labelText: 'Location',
                 prefixIcon: Icon(Icons.location_on_outlined),
               ),
-              validator: (value) => (value?.trim().isEmpty ?? true)
-                  ? 'Enter the location'
-                  : null,
+              validator: (value) =>
+                  (value?.trim().isEmpty ?? true) ? 'Enter the location' : null,
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
@@ -355,7 +389,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                 prefixIcon: Icon(Icons.flag_outlined),
               ),
               items: PropertyStatus.values
-                  .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+                  .map(
+                    (value) =>
+                        DropdownMenuItem(value: value, child: Text(value)),
+                  )
                   .toList(),
               onChanged: (value) => setState(() => _status = value ?? _status),
             ),
@@ -424,6 +461,53 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                 if (digits.length < 7) return 'Enter a valid phone number';
                 return null;
               },
+            ),
+            const SizedBox(height: 24),
+            _SectionLabel('Public listing'),
+            TextFormField(
+              controller: _bathroomsController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Bathrooms (optional)',
+                prefixIcon: Icon(Icons.bathtub_outlined),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _imageUrlController,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                labelText: 'Main image URL (optional)',
+                hintText: 'https://example.com/property.jpg',
+                prefixIcon: Icon(Icons.image_outlined),
+              ),
+              validator: (value) {
+                final url = value?.trim() ?? '';
+                if (url.isEmpty) return null;
+                final uri = Uri.tryParse(url);
+                if (uri == null ||
+                    (uri.scheme != 'http' && uri.scheme != 'https')) {
+                  return 'Enter a complete http:// or https:// URL';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _descriptionController,
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Description (optional)',
+                hintText:
+                    'Public listing copy. Do not put private owner notes here.',
+                alignLabelWithHint: true,
+              ),
             ),
             const SizedBox(height: 28),
             FilledButton(

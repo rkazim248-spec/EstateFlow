@@ -79,10 +79,21 @@ export function mapProperty(id: string, data: DocumentData): PropertyRecord {
     ownerName: asString(data.ownerName ?? data.owner_name),
     ownerPhone: asString(data.ownerPhone ?? data.owner_phone),
     ownerCondition: asString(data.ownerCondition ?? data.owner_condition),
+    description: asString(data.description),
+    bathrooms: asString(data.bathrooms),
+    imageUrl: asString(data.imageUrl ?? data.image_url),
     ownerId: asString(data.ownerId ?? data.owner_id) || null,
     normalizedPrice: Number.isFinite(storedNormalized) && isPriceUnit(priceUnitValue)
       ? toPkr(price, priceUnit)
       : toPkr(price, (priceUnitValue as string) || "Lakh"),
+    shareEnabled:
+      data.shareEnabled === true ||
+      data.share_enabled === true,
+    shareToken: asString(data.shareToken ?? data.share_token),
+    shareShowContact:
+      data.shareShowContact === true ||
+      data.share_show_contact === true,
+    shareUpdatedAt: toDate((data.shareUpdatedAt ?? data.share_updated_at) as never),
     createdAt: toDate((data.createdAt ?? data.created_at) as never),
     updatedAt: toDate((data.updatedAt ?? data.updated_at) as never),
   };

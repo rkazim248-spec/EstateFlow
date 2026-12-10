@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Trash } from "lucide-react";
+import { Pencil, Share2, Trash } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Badge, statusTone } from "@/components/ui";
@@ -16,12 +16,14 @@ export function PropertyCard({
   onEdit,
   onDelete,
   onMatch,
+  onShare,
 }: {
   property: PropertyRecord;
   onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onMatch?: () => void;
+  onShare?: () => void;
 }) {
   return (
     <div className="flex h-full min-w-0 flex-col rounded-card border border-border bg-surface transition-colors hover:border-border-strong">
@@ -89,6 +91,16 @@ export function PropertyCard({
           <Pencil className="h-3 w-3" aria-hidden="true" />
           Edit
         </button>
+        {onShare && (
+          <button
+            type="button"
+            onClick={onShare}
+            className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-[12px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+          >
+            <Share2 className="h-3 w-3" aria-hidden="true" />
+            Share
+          </button>
+        )}
         {onDelete && (
           <button
             type="button"

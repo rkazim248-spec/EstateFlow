@@ -21,14 +21,12 @@ Future<void> pumpForm(
   WidgetTester tester,
   RecordingPropertyRepository repository,
 ) async {
-  tester.view.physicalSize = const Size(400, 2400);
+  tester.view.physicalSize = const Size(400, 3200);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    MaterialApp(
-      home: PropertyFormScreen(repository: repository),
-    ),
+    MaterialApp(home: PropertyFormScreen(repository: repository)),
   );
   await tester.pumpAndSettle();
 }
@@ -101,10 +99,7 @@ void main() {
       find.widgetWithText(TextFormField, 'Property name'),
       'Garden View Apartments',
     );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Area'),
-      '1200',
-    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Area'), '1200');
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Price (PKR)'),
       '50000',
@@ -145,7 +140,10 @@ void main() {
       'Garden View Apartments',
     );
     await tester.enterText(find.widgetWithText(TextFormField, 'Area'), '1200');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Price (PKR)'), '1');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Price (PKR)'),
+      '1',
+    );
     await tester.enterText(find.widgetWithText(TextFormField, 'Location'), 'K');
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Owner name'),

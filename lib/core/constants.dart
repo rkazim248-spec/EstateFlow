@@ -15,9 +15,9 @@ class PropertyPurpose {
 
   /// Price units available for a given purpose.
   static List<String> priceUnitsFor(String purpose) => switch (purpose) {
-        sell => const ['Lakh', 'Crore'],
-        _ => const ['Thousand Per Month', 'Lakh Per Month'],
-      };
+    sell => const ['Lakh', 'Crore'],
+    _ => const ['Thousand Per Month', 'Lakh Per Month'],
+  };
 }
 
 /// The kind of property being listed.
@@ -38,12 +38,7 @@ class PropertyStatus {
   static const String rented = 'Rented';
   static const String notAvailable = 'Not Available';
 
-  static const List<String> values = [
-    available,
-    sold,
-    rented,
-    notAvailable,
-  ];
+  static const List<String> values = [available, sold, rented, notAvailable];
 }
 
 /// Bedroom presets. [custom] reveals an extra free-text field.
@@ -61,13 +56,7 @@ class Bedrooms {
 
 /// Area units understood by the app.
 class AreaUnit {
-  static const List<String> values = [
-    'Marla',
-    'Kanal',
-    'Sqft',
-    'Sqyd',
-    'Acre',
-  ];
+  static const List<String> values = ['Marla', 'Kanal', 'Sqft', 'Sqyd', 'Acre'];
 }
 
 /// Whether a client intends to buy or to rent.
@@ -79,9 +68,9 @@ class ClientPurpose {
 
   /// Budget units available for a given purpose.
   static List<String> budgetUnitsFor(String purpose) => switch (purpose) {
-        buy => const ['Lakh', 'Crore'],
-        _ => const ['Thousand Per Month', 'Lakh Per Month'],
-      };
+    buy => const ['Lakh', 'Crore'],
+    _ => const ['Thousand Per Month', 'Lakh Per Month'],
+  };
 }
 
 /// Follow-up state of a client.
@@ -118,6 +107,25 @@ class GoogleOAuth {
 class Collections {
   static const String properties = 'properties';
   static const String clients = 'clients';
+  static const String sharedProperties = 'sharedProperties';
+}
+
+/// Public web origin used to turn a share token into a URL.
+///
+/// Override at build time when the web app has a real hostname:
+/// `flutter build apk --dart-define=ESTATEFLOW_PUBLIC_BASE_URL=https://...`
+class ShareConfig {
+  const ShareConfig._();
+
+  static const String publicBaseUrl = String.fromEnvironment(
+    'ESTATEFLOW_PUBLIC_BASE_URL',
+    defaultValue: 'https://estateflow-df9e9.web.app',
+  );
+
+  static String propertyUrl(String token) {
+    final base = publicBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    return '$base/property/${Uri.encodeComponent(token)}';
+  }
 }
 
 /// Accent seeds offered in Settings. The index is persisted so the user can

@@ -1,14 +1,20 @@
-﻿import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/material.dart';
 
 import '../../models/property.dart';
+import '../../services/property_repository.dart';
+import '../../widgets/property_share_sheet.dart';
 import '../../widgets/status_chip.dart';
 
 /// Read-only view of every field on a listing.
 class PropertyDetailScreen extends StatelessWidget {
-  const PropertyDetailScreen({super.key, required this.property});
+  const PropertyDetailScreen({
+    super.key,
+    required this.property,
+    this.repository,
+  });
 
   final Property property;
+  final PropertyRepository? repository;
 
   @override
   Widget build(BuildContext context) {
@@ -22,13 +28,35 @@ class PropertyDetailScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.share_outlined),
             tooltip: 'Share',
-            onPressed: () => _shareProperty(context, property),
+            onPressed: () => showPropertyShareSheet(
+              context,
+              property: property,
+              repository: repository ?? PropertyRepository(),
+            ),
           ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          if (property.imageUrl.isNotEmpty) ...[
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Image.network(
+                property.imageUrl,
+                height: 190,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => const SizedBox(
+                  height: 120,
+                  child: Center(
+                    child: Icon(Icons.broken_image_outlined, size: 36),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -64,8 +92,11 @@ class PropertyDetailScreen extends StatelessWidget {
                       _Tag(label: property.purpose),
                       _Tag(label: property.type),
                       _Tag(label: property.resolvedBedrooms),
+                      if (property.bathrooms.isNotEmpty)
+                        _Tag(label: '${property.bathrooms} baths'),
                       _Tag(label: property.areaLabel),
-                      if (property.location.isNotEmpty) _Tag(label: property.location),
+                      if (property.location.isNotEmpty)
+                        _Tag(label: property.location),
                     ],
                   ),
                 ],
@@ -79,12 +110,31 @@ class PropertyDetailScreen extends StatelessWidget {
               _Row(label: 'Purpose', value: property.purpose),
               _Row(label: 'Type', value: property.type),
               _Row(label: 'Bedrooms', value: property.resolvedBedrooms),
+              _Row(
+                label: 'Bathrooms',
+                value: property.bathrooms.isEmpty ? '—' : property.bathrooms,
+              ),
               _Row(label: 'Area', value: property.areaLabel),
               _Row(label: 'Price', value: property.priceLabel),
               _Row(label: 'Location', value: property.location),
               _Row(label: 'Status', value: property.status),
             ],
           ),
+          if (property.description.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _Section(
+              title: 'Description',
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 8),
+                  child: Text(
+                    property.description,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
           _Section(
             title: 'Owner',
@@ -103,51 +153,21 @@ class PropertyDetailScreen extends StatelessWidget {
           _Section(
             title: 'Broker',
             children: [
-              _Row(label: 'Name', value: property.brokerName.isEmpty ? '—' : property.brokerName),
-              _Row(label: 'Phone', value: property.brokerPhone.isEmpty ? '—' : property.brokerPhone),
+              _Row(
+                label: 'Name',
+                value: property.brokerName.isEmpty ? '—' : property.brokerName,
+              ),
+              _Row(
+                label: 'Phone',
+                value: property.brokerPhone.isEmpty
+                    ? '—'
+                    : property.brokerPhone,
+              ),
             ],
           ),
         ],
       ),
     );
-  }
-}
-
-Future<void> _shareProperty(BuildContext context, Property property) async {
-  final buffer = StringBuffer();
-  buffer.writeln('Property: ${property.name}');
-  buffer.writeln('Purpose: ${property.purpose}');
-  buffer.writeln('Type: ${property.type}');
-  buffer.writeln('Bedrooms: ${property.resolvedBedrooms}');
-  buffer.writeln('Area: ${property.areaLabel}');
-  buffer.writeln('Price: ${property.priceLabel}');
-  if (property.location.isNotEmpty) {
-    buffer.writeln('Location: ${property.location}');
-  }
-  buffer.writeln('Status: ${property.status}');
-  if (property.ownerName.isNotEmpty) {
-    buffer.writeln('Owner: ${property.ownerName}');
-  }
-  if (property.ownerPhone.isNotEmpty) {
-    buffer.writeln('Owner Phone: ${property.ownerPhone}');
-  }
-  if (property.brokerName.isNotEmpty) {
-    buffer.writeln('Broker: ${property.brokerName}');
-  }
-  if (property.brokerPhone.isNotEmpty) {
-    buffer.writeln('Broker Phone: ${property.brokerPhone}');
-  }
-
-  final text = buffer.toString();
-  final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
-  try {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (e) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not open share: $e')),
-      );
-    }
   }
 }
 

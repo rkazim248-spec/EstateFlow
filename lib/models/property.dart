@@ -38,6 +38,13 @@ class Property {
     this.ownerId,
     this.brokerName = '',
     this.brokerPhone = '',
+    this.description = '',
+    this.bathrooms = '',
+    this.imageUrl = '',
+    this.shareEnabled = false,
+    this.shareToken = '',
+    this.shareShowContact = false,
+    this.shareUpdatedAt,
   });
 
   final String? id;
@@ -70,11 +77,27 @@ class Property {
   final String brokerName;
   final String brokerPhone;
 
+  /// Optional public listing copy.
+  final String description;
+
+  /// Optional bathroom count, stored as text to match bedroom/area fields.
+  final String bathrooms;
+
+  /// Optional external image URL. Firebase Storage is not required.
+  final String imageUrl;
+
+  /// Public-link state. These fields are written with targeted updates so an
+  /// ordinary form save cannot accidentally reset a live share link.
+  final bool shareEnabled;
+  final String shareToken;
+  final bool shareShowContact;
+  final DateTime? shareUpdatedAt;
+
   /// The bedroom description, resolving the `Custom` case.
   String get resolvedBedrooms =>
       bedrooms == 'Custom' && customBedrooms.trim().isNotEmpty
-          ? customBedrooms.trim()
-          : bedrooms;
+      ? customBedrooms.trim()
+      : bedrooms;
 
   String get priceLabel => 'PKR ${formatAmount(price)} $priceUnit';
 
@@ -95,10 +118,10 @@ class Property {
   /// Builds a listing from raw Firestore fields.
   factory Property.fromMap(String id, Map<String, dynamic> data) {
     double asDouble(Object? value) => switch (value) {
-          num n => n.toDouble(),
-          String s => double.tryParse(s) ?? 0,
-          _ => 0,
-        };
+      num n => n.toDouble(),
+      String s => double.tryParse(s) ?? 0,
+      _ => 0,
+    };
 
     return Property(
       id: id,
@@ -119,28 +142,41 @@ class Property {
       ownerId: data['ownerId'] as String?,
       brokerName: data['brokerName'] as String? ?? '',
       brokerPhone: data['brokerPhone'] as String? ?? '',
+      description: data['description'] as String? ?? '',
+      bathrooms: data['bathrooms'] as String? ?? '',
+      imageUrl: data['imageUrl'] as String? ?? '',
+      shareEnabled: data['shareEnabled'] == true,
+      shareToken: data['shareToken'] as String? ?? '',
+      shareShowContact: data['shareShowContact'] == true,
+      shareUpdatedAt: switch (data['shareUpdatedAt']) {
+        Timestamp timestamp => timestamp.toDate(),
+        _ => null,
+      },
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'purpose': purpose,
-        'type': type,
-        'bedrooms': bedrooms,
-        'customBedrooms': customBedrooms,
-        'area': area,
-        'areaUnit': areaUnit,
-        'price': price,
-        'priceUnit': priceUnit,
-        'location': location,
-        'status': status,
-        'ownerName': ownerName,
-        'ownerPhone': ownerPhone,
-        'ownerCondition': ownerCondition,
-        'ownerId': ownerId,
-        'brokerName': brokerName,
-        'brokerPhone': brokerPhone,
-      };
+    'name': name,
+    'purpose': purpose,
+    'type': type,
+    'bedrooms': bedrooms,
+    'customBedrooms': customBedrooms,
+    'area': area,
+    'areaUnit': areaUnit,
+    'price': price,
+    'priceUnit': priceUnit,
+    'location': location,
+    'status': status,
+    'ownerName': ownerName,
+    'ownerPhone': ownerPhone,
+    'ownerCondition': ownerCondition,
+    'ownerId': ownerId,
+    'brokerName': brokerName,
+    'brokerPhone': brokerPhone,
+    'description': description,
+    'bathrooms': bathrooms,
+    'imageUrl': imageUrl,
+  };
 
   Property copyWith({
     String? id,
@@ -161,6 +197,13 @@ class Property {
     String? ownerId,
     String? brokerName,
     String? brokerPhone,
+    String? description,
+    String? bathrooms,
+    String? imageUrl,
+    bool? shareEnabled,
+    String? shareToken,
+    bool? shareShowContact,
+    DateTime? shareUpdatedAt,
   }) {
     return Property(
       id: id ?? this.id,
@@ -181,6 +224,13 @@ class Property {
       ownerId: ownerId ?? this.ownerId,
       brokerName: brokerName ?? this.brokerName,
       brokerPhone: brokerPhone ?? this.brokerPhone,
+      description: description ?? this.description,
+      bathrooms: bathrooms ?? this.bathrooms,
+      imageUrl: imageUrl ?? this.imageUrl,
+      shareEnabled: shareEnabled ?? this.shareEnabled,
+      shareToken: shareToken ?? this.shareToken,
+      shareShowContact: shareShowContact ?? this.shareShowContact,
+      shareUpdatedAt: shareUpdatedAt ?? this.shareUpdatedAt,
     );
   }
 }

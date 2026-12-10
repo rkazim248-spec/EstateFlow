@@ -37,6 +37,50 @@ service cloud.firestore {
       allow update: if ownsExisting() && ownsIncoming();
     }
 
+    // Public share snapshots. The document deliberately has no ownerId or
+    // private property fields; ownership is checked against the source
+    // property document. Only documents with an active token are readable.
+    match /sharedProperties/{token} {
+      allow get: if resource.data.enabled == true
+        && (!('expiresAt' in resource.data)
+          || resource.data.expiresAt == null
+          || request.time < resource.data.expiresAt);
+      allow list: if false;
+
+      allow create: if signedIn()
+        && token.size() >= 20
+        && request.resource.data.keys().hasOnly([
+          'propertyId', 'enabled', 'snapshot', 'createdAt', 'updatedAt', 'expiresAt'
+        ])
+        && request.resource.data.enabled == true
+        && request.resource.data.propertyId is string
+        && request.resource.data.snapshot.keys().hasOnly([
+          'name', 'purpose', 'type', 'bedrooms', 'customBedrooms', 'area',
+          'areaUnit', 'price', 'priceUnit', 'location', 'status',
+          'description', 'bathrooms', 'imageUrl', 'contact'
+        ])
+        && (!('contact' in request.resource.data.snapshot)
+          || request.resource.data.snapshot.contact.keys().hasOnly(['name', 'phone']))
+        && get(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)).data.ownerId == request.auth.uid;
+
+      allow update: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'propertyId', 'enabled', 'snapshot', 'createdAt', 'updatedAt', 'expiresAt'
+        ])
+        && request.resource.data.propertyId == resource.data.propertyId
+        && request.resource.data.snapshot.keys().hasOnly([
+          'name', 'purpose', 'type', 'bedrooms', 'customBedrooms', 'area',
+          'areaUnit', 'price', 'priceUnit', 'location', 'status',
+          'description', 'bathrooms', 'imageUrl', 'contact'
+        ])
+        && (!('contact' in request.resource.data.snapshot)
+          || request.resource.data.snapshot.contact.keys().hasOnly(['name', 'phone']))
+        && get(/databases/$(database)/documents/properties/$(resource.data.propertyId)).data.ownerId == request.auth.uid;
+
+      allow delete: if signedIn()
+        && get(/databases/$(database)/documents/properties/$(resource.data.propertyId)).data.ownerId == request.auth.uid;
+    }
+
     match /users/{userId} {
       allow read, write: if signedIn() && request.auth.uid == userId;
 

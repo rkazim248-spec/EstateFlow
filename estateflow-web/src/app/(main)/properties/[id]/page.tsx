@@ -10,7 +10,7 @@ import {
   MapPin,
   Pencil,
   Phone,
-  Sparkles,
+  Share2,
   Trash2,
   User,
 } from "lucide-react";
@@ -38,6 +38,7 @@ import {
   statusTone,
   useToast,
 } from "@/components/ui";
+import { PropertyShareDialog } from "@/components/properties/property-share-dialog";
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
@@ -57,6 +58,7 @@ export default function PropertyDetailPage() {
   const { properties, propertiesLoading } = useData();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const id = typeof params.id === "string" ? params.id : "";
   const property: PropertyRecord | null =
@@ -133,14 +135,19 @@ export default function PropertyDetailPage() {
         description={property.location || "No location recorded"}
         actions={
           <>
+            <Button
+              variant="secondary"
+              onClick={() => setShareOpen(true)}
+              icon={<Share2 className="h-4 w-4" aria-hidden="true" />}
+            >
+              Share
+            </Button>
             <Link
               href={`/properties/${property.id}/edit`}
               className="inline-flex h-10 items-center justify-center gap-2 rounded-field border border-border-strong bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-2"
             >
               <Pencil className="h-4 w-4" aria-hidden="true" />
               Edit property
-              <Pencil className="h-4 w-4" aria-hidden="true" />
-              Edit
             </Link>
             <Button
               variant="ghost"
@@ -170,6 +177,17 @@ export default function PropertyDetailPage() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-4">
+          {property.imageUrl ? (
+            <Card className="overflow-hidden p-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={property.imageUrl}
+                alt={property.name}
+                className="aspect-[16/9] w-full object-cover"
+              />
+            </Card>
+          ) : null}
+
           <Card className="p-4 sm:p-5">
             <SectionHeading title="Listing details" />
             <dl className="mt-2 grid gap-x-6 sm:grid-cols-2">
@@ -192,10 +210,24 @@ export default function PropertyDetailPage() {
                 value={showBedrooms ? resolvedBedrooms(property) : "Not applicable"}
               />
               <DetailRow
+                label="Bathrooms"
+                value={property.bathrooms || "Not recorded"}
+              />
+              <DetailRow
                 label="Location"
                 value={property.location || "Not recorded"}
               />
             </dl>
+            {property.description ? (
+              <div className="mt-4 border-t border-border pt-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+                  Description
+                </p>
+                <p className="mt-1 whitespace-pre-line text-[13px] leading-6 text-ink-2">
+                  {property.description}
+                </p>
+              </div>
+            ) : null}
           </Card>
 
           <Card className="p-4 sm:p-5">
@@ -288,6 +320,27 @@ export default function PropertyDetailPage() {
 
           <Card className="p-4 sm:p-5">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+              Sharing
+            </p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <Badge
+                tone={property.shareEnabled && property.shareToken ? "success" : "neutral"}
+                dot
+              >
+                {property.shareEnabled && property.shareToken ? "Public link active" : "Private"}
+              </Badge>
+              <Button size="sm" variant="secondary" onClick={() => setShareOpen(true)}>
+                {property.shareEnabled && property.shareToken ? "Manage link" : "Create link"}
+              </Button>
+            </div>
+            <p className="mt-2 text-[11px] leading-5 text-muted">
+              Public pages show a sanitized snapshot only. Owner ID, owner
+              conditions and internal record fields are never included.
+            </p>
+          </Card>
+
+          <Card className="p-4 sm:p-5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
               Quick actions
             </p>
             <div className="mt-2 space-y-2">
@@ -309,6 +362,12 @@ export default function PropertyDetailPage() {
           </Card>
         </div>
       </div>
+
+      <PropertyShareDialog
+        property={property}
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+      />
 
       <ConfirmDialog
         open={confirmOpen}

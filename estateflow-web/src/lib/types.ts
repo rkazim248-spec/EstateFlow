@@ -48,9 +48,20 @@ export interface PropertyRecord {
   ownerName: string;
   ownerPhone: string;
   ownerCondition: string;
+  /** Optional public-facing listing copy. */
+  description: string;
+  /** Optional bathroom count stored as text to match the other count fields. */
+  bathrooms: string;
+  /** Optional external image URL; Firebase Storage is not required. */
+  imageUrl: string;
   /** Written by the web app; absent on records created by older app builds. */
   ownerId: string | null;
   normalizedPrice: number;
+  /** Public-link state. Never shown to visitors except through the snapshot. */
+  shareEnabled: boolean;
+  shareToken: string;
+  shareShowContact: boolean;
+  shareUpdatedAt: Date | null;
   createdAt: Date | null;
   updatedAt: Date | null;
 }

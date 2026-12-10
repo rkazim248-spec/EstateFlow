@@ -33,6 +33,7 @@ import {
 } from "@/components/ui";
 import { PropertyCard } from "@/components/properties/property-card";
 import { PropertyFiltersDialog } from "@/components/properties/filters-dialog";
+import { PropertyShareDialog } from "@/components/properties/property-share-dialog";
 
 const FILTER_KEYS: Array<keyof PropertyFilterState> = [
   "q",
@@ -65,6 +66,7 @@ function PropertiesPageInner() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<PropertyRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [shareTarget, setShareTarget] = useState<PropertyRecord | null>(null);
 
   useEffect(() => {
     setSearchValue(filters.q);
@@ -307,6 +309,7 @@ function PropertiesPageInner() {
                 onView={() => router.push(`/properties/${property.id}`)}
                 onEdit={() => router.push(`/properties/${property.id}/edit`)}
                 onDelete={() => setPendingDelete(property)}
+                onShare={() => setShareTarget(property)}
               />
             ))}
           </div>
@@ -319,6 +322,16 @@ function PropertiesPageInner() {
         filters={filters}
         onApply={applyFilters}
         onClear={clearFilters}
+      />
+
+      <PropertyShareDialog
+        property={
+          shareTarget
+            ? list.find((property) => property.id === shareTarget.id) ?? shareTarget
+            : null
+        }
+        open={Boolean(shareTarget)}
+        onClose={() => setShareTarget(null)}
       />
 
       <ConfirmDialog

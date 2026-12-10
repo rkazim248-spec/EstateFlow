@@ -1,6 +1,10 @@
 import 'package:estateflow/core/constants.dart';
+
+import 'dart:math';
+
 import 'package:estateflow/models/client.dart';
 import 'package:estateflow/models/property.dart';
+import 'package:estateflow/services/property_sharing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -130,6 +134,81 @@ void main() {
       expect(property.isActive, isTrue);
     });
 
+    test('reads public-link state without writing it on a normal save', () {
+      final property = Property.fromMap('p1', {
+        'name': 'n',
+        'purpose': PropertyPurpose.sell,
+        'type': 'House',
+        'bedrooms': '3 Bed D/D',
+        'area': 5,
+        'areaUnit': 'Marla',
+        'price': 1,
+        'priceUnit': 'Crore',
+        'location': 'Lahore',
+        'status': PropertyStatus.available,
+        'ownerName': 'o',
+        'ownerPhone': 'p',
+        'description': 'Public description',
+        'bathrooms': '3',
+        'imageUrl': 'https://example.com/p.jpg',
+        'shareEnabled': true,
+        'shareToken': 'abcDEF1234567890abcDEF12',
+        'shareShowContact': true,
+      });
+
+      expect(property.description, 'Public description');
+      expect(property.bathrooms, '3');
+      expect(property.shareEnabled, isTrue);
+      expect(property.shareToken, 'abcDEF1234567890abcDEF12');
+      expect(property.shareShowContact, isTrue);
+      expect(property.toMap().containsKey('shareToken'), isFalse);
+    });
+
+    test('builds a sanitized public snapshot', () {
+      final property = Property(
+        id: 'p1',
+        name: 'Garden View',
+        purpose: PropertyPurpose.sell,
+        type: 'House',
+        bedrooms: '3 Bed D/D',
+        area: 10,
+        areaUnit: 'Marla',
+        price: 2,
+        priceUnit: 'Crore',
+        location: 'Lahore',
+        status: PropertyStatus.available,
+        ownerName: 'Private Owner',
+        ownerPhone: '+923001234567',
+        ownerCondition: 'Private condition',
+        brokerName: 'Private Broker',
+        brokerPhone: '+923009999999',
+        description: 'Public description',
+        bathrooms: '3',
+      );
+
+      final privateSnapshot = buildPublicSnapshot(property, showContact: false);
+      expect(privateSnapshot['description'], 'Public description');
+      expect(privateSnapshot.containsKey('ownerId'), isFalse);
+      expect(privateSnapshot.containsKey('ownerName'), isFalse);
+      expect(privateSnapshot.containsKey('ownerPhone'), isFalse);
+      expect(privateSnapshot.containsKey('ownerCondition'), isFalse);
+      expect(privateSnapshot.containsKey('brokerName'), isFalse);
+      expect(privateSnapshot.containsKey('brokerPhone'), isFalse);
+      expect(privateSnapshot.containsKey('contact'), isFalse);
+
+      final contactSnapshot = buildPublicSnapshot(property, showContact: true);
+      expect(contactSnapshot['contact'], {
+        'name': 'Private Owner',
+        'phone': '+923001234567',
+      });
+    });
+
+    test('generates URL-safe share tokens', () {
+      final token = generateShareToken(Random(7));
+      expect(token, matches(RegExp(r'^[A-Za-z0-9_-]+$')));
+      expect(token.length, greaterThanOrEqualTo(20));
+    });
+
     test('reads numbers stored as strings', () {
       final property = Property.fromMap('p1', {
         'name': 'n',
@@ -199,16 +278,16 @@ void main() {
 
     test('treats closed and lost leads as finished', () {
       Client clientWithStatus(String status) => Client(
-            name: 'n',
-            phone: 'p',
-            purpose: ClientPurpose.buy,
-            type: 'House',
-            bedrooms: '3 Bed D/D',
-            budget: 1,
-            budgetUnit: 'Lakh',
-            location: 'Lahore',
-            status: status,
-          );
+        name: 'n',
+        phone: 'p',
+        purpose: ClientPurpose.buy,
+        type: 'House',
+        bedrooms: '3 Bed D/D',
+        budget: 1,
+        budgetUnit: 'Lakh',
+        location: 'Lahore',
+        status: status,
+      );
 
       expect(clientWithStatus(ClientStatus.closed).isOpen, isFalse);
       expect(clientWithStatus(ClientStatus.lost).isOpen, isFalse);

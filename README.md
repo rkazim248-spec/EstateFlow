@@ -181,6 +181,16 @@ flutter build apk --debug
 `google-services.json` is already present for the Android app. Google sign-in
 reads the OAuth client from that file; no client IDs are hard-coded in Dart.
 
+Public property links are rendered by the Next.js app at
+`/property/{token}`. Set the matching public origin when building the Flutter
+app if the default Firebase Hosting origin is not the deployed site:
+
+```powershell
+flutter build apk --release --dart-define=ESTATEFLOW_PUBLIC_BASE_URL=https://your-web-origin.example
+```
+
+The default is `https://estateflow-df9e9.web.app`.
+
 ### Next.js web app
 
 ```powershell

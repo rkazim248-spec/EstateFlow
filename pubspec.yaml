@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   google_sign_in: ^7.2.0
+  share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
 
@@ -20,6 +21,13 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+
+# share_plus pulls path_provider_foundation. Its 2.5.x release uses
+# objective_c native assets, which currently makes `flutter build windows`
+# fail in CMake install looking for build/native_assets/windows. This override
+# keeps the Windows build working; iOS sharing is unaffected.
+dependency_overrides:
+  path_provider_foundation: 2.4.2
 
 flutter:
   uses-material-design: true
