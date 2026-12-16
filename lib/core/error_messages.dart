@@ -34,6 +34,9 @@ String friendlyAuthError(Object error) {
   if (message.contains('unauthorized') || message.contains('domain')) {
     return 'This domain is not authorised for sign-in. Add it under Firebase Authentication settings.';
   }
+  if (message.contains('auth-domain-config')) {
+    return 'Google sign-in is not configured for the web. Set authDomain in firebase_options.dart.';
+  }
   if (message.contains('disabled')) {
     return 'This account has been disabled.';
   }

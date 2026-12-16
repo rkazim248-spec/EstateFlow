@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../models/client.dart';
+import '../../services/client_repository.dart';
+import '../../widgets/record_load_state.dart';
+import '../../widgets/social_share_dialog.dart';
 import '../../widgets/status_chip.dart';
 
 /// Read-only view of every field on a client record.
@@ -15,7 +19,21 @@ class ClientDetailScreen extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Client details')),
+      appBar: AppBar(
+        title: const Text('Client details'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to clients',
+          onPressed: () => context.go('/clients'),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_rounded),
+            tooltip: 'Share Client',
+            onPressed: () => showClientSocialShare(context, client: client),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -26,8 +44,10 @@ class ClientDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
+                      Flexible(
+                        fit: FlexFit.loose,
                         child: Text(
                           client.name,
                           style: theme.textTheme.titleLarge?.copyWith(
@@ -35,6 +55,7 @@ class ClientDetailScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       StatusChip(status: client.status),
                     ],
                   ),
@@ -197,6 +218,60 @@ class _Tag extends StatelessWidget {
           color: scheme.onSurfaceVariant,
         ),
       ),
+    );
+  }
+}
+
+/// Detail page for `/clients/:id`, loaded from the id so a refresh or a direct
+/// link shows the same client.
+class ClientDetailPage extends StatefulWidget {
+  const ClientDetailPage({
+    super.key,
+    required this.clientId,
+    this.repository,
+  });
+
+  final String clientId;
+  final ClientRepository? repository;
+
+  @override
+  State<ClientDetailPage> createState() => _ClientDetailPageState();
+}
+
+class _ClientDetailPageState extends State<ClientDetailPage> {
+  late final ClientRepository _repository =
+      widget.repository ?? ClientRepository();
+  late final Stream<Client?> _client = _repository.watchById(widget.clientId);
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<Client?>(
+      stream: _client,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const RecordLoadingScaffold(title: 'Client details');
+        }
+        if (snapshot.hasError) {
+          return RecordMissingScaffold(
+            title: 'Client details',
+            icon: Icons.cloud_off_outlined,
+            message: 'Could not load this client.',
+            backLabel: 'Back to clients',
+            onBack: () => context.go('/clients'),
+          );
+        }
+        final client = snapshot.data;
+        if (client == null) {
+          return RecordMissingScaffold(
+            title: 'Client details',
+            message:
+                'This client was not found. It may have been deleted, or the link may be wrong.',
+            backLabel: 'Back to clients',
+            onBack: () => context.go('/clients'),
+          );
+        }
+        return ClientDetailScreen(client: client);
+      },
     );
   }
 }

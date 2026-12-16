@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants.dart';
 import '../../core/matching.dart';
@@ -7,8 +8,6 @@ import '../../models/property.dart';
 import '../../services/client_repository.dart';
 import '../../services/property_repository.dart';
 import '../../widgets/status_chip.dart';
-import 'client_detail_screen.dart';
-import 'client_form_screen.dart';
 
 /// Browsable list of every client, with search, filters and actions.
 class ClientListScreen extends StatefulWidget {
@@ -57,20 +56,14 @@ class _ClientListScreenState extends State<ClientListScreen> {
     return true;
   }
 
-  Future<void> _openForm([Client? client]) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ClientFormScreen(repository: _repository, client: client),
-      ),
-    );
+  // Each page has its own URL, so a refresh or a direct link keeps working.
+  void _openForm([Client? client]) {
+    final id = client?.id;
+    context.push(id == null ? '/clients/new' : '/clients/$id/edit');
   }
 
   void _openDetails(Client client) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ClientDetailScreen(client: client),
-      ),
-    );
+    context.push('/clients/${client.id}');
   }
 
   Future<void> _confirmDelete(Client client) async {
@@ -197,7 +190,16 @@ class _ClientListScreenState extends State<ClientListScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('Could not load clients.'),
+                        const Text('Could not load clients. Tap Retry.'),
+                        const SizedBox(height: 8),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Text(
+                            '${snapshot.error}',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         OutlinedButton(
                           onPressed: () => setState(() {}),
@@ -555,14 +557,15 @@ class _ClientFilterSheetState extends State<_ClientFilterSheet> {
     final theme = Theme.of(context);
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Filter clients',
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Filter clients',
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -613,6 +616,7 @@ class _ClientFilterSheetState extends State<_ClientFilterSheet> {
               ],
             ),
           ],
+          ),
         ),
       ),
     );

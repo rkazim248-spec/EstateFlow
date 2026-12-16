@@ -1,6 +1,7 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// The Google "G" mark, drawn so the app does not need an asset dependency.
+/// The official Google "G" mark, vector-drawn with exact paths for pixel-perfect rendering across all viewports.
 class GoogleLogo extends StatelessWidget {
   const GoogleLogo({super.key, this.size = 20});
 
@@ -11,7 +12,10 @@ class GoogleLogo extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _GoogleLogoPainter()),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: CustomPaint(painter: _GoogleLogoPainter()),
+      ),
     );
   }
 }
@@ -19,47 +23,94 @@ class GoogleLogo extends StatelessWidget {
 class _GoogleLogoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final stroke = w * 0.19;
+    final side = math.min(size.width, size.height);
+    if (side <= 0) return;
+
+    canvas.save();
+    canvas.translate((size.width - side) / 2, (size.height - side) / 2);
+    canvas.scale(side / 48.0, side / 48.0);
+
     final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
 
-    final rect = Rect.fromLTWH(stroke / 2, stroke / 2, w - stroke, h - stroke);
-    final center = Offset(w / 2, h / 2);
-    final radius = (w - stroke) / 2;
-
-    // Blue arc (top right).
+    // Blue
     paint.color = const Color(0xFF4285F4);
-    canvas.drawArc(rect, -1.5708, 1.5708, false, paint);
+    final blue = Path()
+      ..moveTo(45.12, 24.5)
+      ..relativeCubicTo(0, -1.56, -0.14, -3.06, -0.4, -4.5)
+      ..lineTo(24, 20)
+      ..relativeLineTo(0, 8.51)
+      ..relativeLineTo(11.84, 0)
+      ..relativeCubicTo(-0.51, 2.75, -2.06, 5.08, -4.39, 6.64)
+      ..relativeLineTo(0, 5.52)
+      ..relativeLineTo(7.1, 0)
+      ..relativeCubicTo(4.16, -3.83, 6.57, -9.47, 6.57, -16.17)
+      ..close();
+    canvas.drawPath(blue, paint);
 
-    // Green arc (bottom right).
+    // Green
     paint.color = const Color(0xFF34A853);
-    canvas.drawArc(rect, 0, 1.5708, false, paint);
+    final green = Path()
+      ..moveTo(24, 46)
+      ..relativeCubicTo(5.94, 0, 10.92, -1.97, 14.55, -5.33)
+      ..relativeLineTo(-7.1, -5.52)
+      ..relativeCubicTo(-1.97, 1.32, -4.49, 2.1, -7.45, 2.1)
+      ..relativeCubicTo(-5.73, 0, -10.58, -3.87, -12.31, -9.07)
+      ..lineTo(4.34, 28.18)
+      ..relativeLineTo(0, 5.7)
+      ..arcToPoint(
+        const Offset(24, 46),
+        radius: const Radius.circular(21.99),
+        largeArc: false,
+        clockwise: false,
+      )
+      ..close();
+    canvas.drawPath(green, paint);
 
-    // Yellow arc (bottom left).
+    // Yellow
     paint.color = const Color(0xFFFBBC05);
-    canvas.drawArc(rect, 1.5708, 1.5708, false, paint);
+    final yellow = Path()
+      ..moveTo(11.69, 28.18)
+      ..arcToPoint(
+        const Offset(11, 24),
+        radius: const Radius.circular(13.2),
+        largeArc: false,
+        clockwise: true,
+      )
+      ..relativeCubicTo(0, -1.45, 0.25, -2.86, 0.69, -4.18)
+      ..relativeLineTo(0, -5.7)
+      ..lineTo(4.34, 14.12)
+      ..arcToPoint(
+        const Offset(2, 24),
+        radius: const Radius.circular(21.99),
+        largeArc: false,
+        clockwise: false,
+      )
+      ..relativeCubicTo(0, 3.55, 0.85, 6.91, 2.34, 9.88)
+      ..relativeLineTo(7.35, -5.7)
+      ..close();
+    canvas.drawPath(yellow, paint);
 
-    // Red arc (top left).
+    // Red
     paint.color = const Color(0xFFEA4335);
-    canvas.drawArc(rect, 3.1416, 1.5708, false, paint);
+    final red = Path()
+      ..moveTo(24, 10.75)
+      ..relativeCubicTo(3.23, 0, 6.13, 1.11, 8.41, 3.29)
+      ..relativeLineTo(6.31, -6.31)
+      ..cubicTo(34.91, 4.18, 29.93, 2, 24, 2)
+      ..arcToPoint(
+        const Offset(4.34, 14.12),
+        radius: const Radius.circular(21.99),
+        largeArc: false,
+        clockwise: false,
+      )
+      ..relativeLineTo(7.35, 5.7)
+      ..relativeCubicTo(1.73, -5.2, 6.58, -9.07, 12.31, -9.07)
+      ..close();
+    canvas.drawPath(red, paint);
 
-    // Blue horizontal bar.
-    paint.color = const Color(0xFF4285F4);
-    paint.strokeCap = StrokeCap.butt;
-    canvas.drawLine(
-      Offset(center.dx, center.dy),
-      Offset(w - stroke / 2, center.dy),
-      paint,
-    );
-    canvas.drawLine(
-      Offset(center.dx, center.dy),
-      Offset(center.dx, center.dy - radius),
-      paint,
-    );
+    canvas.restore();
   }
 
   @override

@@ -1,16 +1,32 @@
 import 'package:estateflow/screens/auth/login_screen.dart';
+import 'package:estateflow/screens/auth/signup_screen.dart';
 import 'package:estateflow/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 Future<void> pumpLogin(WidgetTester tester) async {
   tester.view.physicalSize = const Size(400, 1200);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(
-    MaterialApp(home: LoginScreen(authService: AuthService())),
+  // The screen navigates by URL, so it needs a router around it.
+  final router = GoRouter(
+    initialLocation: '/login',
+    routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => LoginScreen(authService: AuthService()),
+      ),
+      GoRoute(
+        path: '/signup',
+        builder: (context, state) => SignupScreen(authService: AuthService()),
+      ),
+    ],
   );
+  addTearDown(router.dispose);
+
+  await tester.pumpWidget(MaterialApp.router(routerConfig: router));
   await tester.pumpAndSettle();
 }
 

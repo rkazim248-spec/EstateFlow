@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/constants.dart';
 import '../../models/client.dart';
 import '../../services/client_repository.dart';
+import '../../widgets/record_load_state.dart';
 
 /// Create or edit a client record.
 class ClientFormScreen extends StatefulWidget {
@@ -11,10 +13,15 @@ class ClientFormScreen extends StatefulWidget {
     super.key,
     required this.repository,
     this.client,
+    this.onClose,
   });
 
   final ClientRepository repository;
   final Client? client;
+
+  /// Called instead of popping when the router owns the page, because a page
+  /// opened from a direct link has nothing below it.
+  final VoidCallback? onClose;
 
   @override
   State<ClientFormScreen> createState() => _ClientFormScreenState();
@@ -42,6 +49,15 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
   bool get _isEditing => widget.client != null;
 
   bool get _isCustomBedrooms => _bedrooms == Bedrooms.custom;
+
+  void _close() {
+    final onClose = widget.onClose;
+    if (onClose != null) {
+      onClose();
+      return;
+    }
+    Navigator.of(context).pop();
+  }
 
   @override
   void initState() {
@@ -114,7 +130,7 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
       await widget.repository.save(client);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
-      Navigator.of(context).pop();
+      _close();
       messenger.showSnackBar(
         SnackBar(content: Text(_isEditing ? 'Client updated' : 'Client added')),
       );
@@ -340,7 +356,7 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
             ),
             const SizedBox(height: 12),
             OutlinedButton(
-              onPressed: _busy ? null : () => Navigator.of(context).pop(),
+              onPressed: _busy ? null : _close,
               child: const Text('Cancel'),
             ),
           ],
@@ -367,6 +383,72 @@ class _SectionLabel extends StatelessWidget {
           color: theme.colorScheme.primary,
         ),
       ),
+    );
+  }
+}
+
+/// Form page for `/clients/new` and `/clients/:id/edit`.
+///
+/// The edit route loads the client from its id, so the form also works after
+/// a refresh or from a direct link.
+class ClientFormPage extends StatefulWidget {
+  const ClientFormPage({super.key, this.clientId, this.repository});
+
+  /// Null creates a new client.
+  final String? clientId;
+  final ClientRepository? repository;
+
+  @override
+  State<ClientFormPage> createState() => _ClientFormPageState();
+}
+
+class _ClientFormPageState extends State<ClientFormPage> {
+  late final ClientRepository _repository =
+      widget.repository ?? ClientRepository();
+  late final Stream<Client?>? _client = widget.clientId == null
+      ? null
+      : _repository.watchById(widget.clientId!);
+
+  void _close() => context.go('/clients');
+
+  @override
+  Widget build(BuildContext context) {
+    final stream = _client;
+    if (stream == null) {
+      return ClientFormScreen(repository: _repository, onClose: _close);
+    }
+
+    return StreamBuilder<Client?>(
+      stream: stream,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const RecordLoadingScaffold(title: 'Edit client');
+        }
+        if (snapshot.hasError) {
+          return RecordMissingScaffold(
+            title: 'Edit client',
+            icon: Icons.cloud_off_outlined,
+            message: 'Could not load this client.',
+            backLabel: 'Back to clients',
+            onBack: _close,
+          );
+        }
+        final client = snapshot.data;
+        if (client == null) {
+          return RecordMissingScaffold(
+            title: 'Edit client',
+            message:
+                'This client was not found. It may have been deleted, or the link may be wrong.',
+            backLabel: 'Back to clients',
+            onBack: _close,
+          );
+        }
+        return ClientFormScreen(
+          repository: _repository,
+          client: client,
+          onClose: _close,
+        );
+      },
     );
   }
 }

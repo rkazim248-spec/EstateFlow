@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/error_messages.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/google_logo.dart';
 import 'auth_header.dart';
-import 'signup_screen.dart';
 
 /// Sign-in screen supporting email/password and Google accounts.
 class LoginScreen extends StatefulWidget {
@@ -67,11 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _goToSignup() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SignupScreen(authService: widget.authService),
-      ),
-    );
+    context.go('/signup');
   }
 
   @override
@@ -160,19 +156,21 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _signInWithGoogle,
-                      icon: const GoogleLogo(size: 18),
+                      icon: Opacity(
+                        opacity: _busy ? 0.4 : 1,
+                        child: const GoogleLogo(size: 18),
+                      ),
                       label: const Text('Sign in with Google'),
                     ),
                     const SizedBox(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            'New to EstateFlow?',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
+                        Text(
+                          'New to EstateFlow?',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                         TextButton(

@@ -47,6 +47,14 @@ class AuthService {
   }
 
   Future<UserCredential> signInWithGoogle() async {
+    // The Google Identity Services plugin cannot start a sign-in flow on the
+    // web; `authenticate` throws there. On the web, Firebase opens the Google
+    // window itself, so the account picker and the token work the same way as
+    // in the Firebase console examples.
+    if (kIsWeb) {
+      return _firebaseAuth.signInWithPopup(GoogleAuthProvider());
+    }
+
     try {
       await _ensureGoogleInitialized();
     } catch (e) {

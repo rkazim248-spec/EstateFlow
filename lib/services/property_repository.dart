@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../core/constants.dart';
 import '../models/property.dart';
 import 'property_sharing.dart';
+import 'record_streams.dart';
+import 'record_visibility.dart';
 
 /// Reads and writes the `properties` collection.
 class PropertyRepository {
@@ -21,18 +23,64 @@ class PropertyRepository {
   CollectionReference<Map<String, dynamic>> get _sharedCollection =>
       _db.collection(Collections.sharedProperties);
 
-  /// Streams listings owned by the current user, newest first.
+  /// Streams the listings the current user can see, alphabetically by name.
+  ///
+  /// Two reads are merged. The first is limited to the user's own documents,
+  /// which is the only kind of list the deployed Firestore rules accept. The
+  /// second is best effort: it adds the old records that have no `ownerId`,
+  /// and a rules denial is ignored so the user's own records still show. See
+  /// [isRecordVisible].
   Stream<List<Property>> watchAll() {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return Stream.value(const <Property>[]);
-    return _collection
+
+    final owned = _collection
         .where('ownerId', isEqualTo: uid)
-        .orderBy('name')
         .snapshots()
+        .map((snapshot) => _toProperties(snapshot.docs, uid));
+
+    final legacy = _collection
+        .snapshots()
+        .handleError((Object _) {})
         .map(
-          (snapshot) =>
-              snapshot.docs.map(Property.fromDocument).toList(growable: false),
+          (snapshot) => _toProperties(
+            snapshot.docs.where((doc) => !hasOwner(doc.data())),
+            uid,
+          ),
         );
+
+    return mergeRecordStreams([owned, legacy]);
+  }
+
+  List<Property> _toProperties(
+    Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+    String uid,
+  ) {
+    final properties = docs
+        .where((doc) => isRecordVisible(doc.data(), uid))
+        .map(Property.fromDocument)
+        .toList();
+    properties.sort(
+      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+    );
+    return List<Property>.unmodifiable(properties);
+  }
+
+  /// Streams one listing by document id.
+  ///
+  /// Returns null when the document is gone or not visible to this user. The
+  /// detail and edit pages load through this, so `/properties/<id>` works
+  /// after a refresh or from a direct link.
+  Stream<Property?> watchById(String id) {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return Stream.value(null);
+
+    return _collection.doc(id).snapshots().map((doc) {
+      final data = doc.data();
+      if (!doc.exists || data == null) return null;
+      if (!isRecordVisible(data, uid)) return null;
+      return Property.fromDocument(doc);
+    });
   }
 
   /// Creates or updates a listing and refreshes an existing public snapshot.
@@ -48,20 +96,30 @@ class PropertyRepository {
 
     final ref = _collection.doc(property.id);
     final existing = await ref.get();
+    // An edit must not take ownership of an old record that has no owner.
+    if (existing.exists && existing.data()?['ownerId'] is! String) {
+      data.remove('ownerId');
+    }
     await ref.set(data, SetOptions(merge: true));
 
+    // Refresh the public snapshot. A failure here must not undo a good save,
+    // so it runs best-effort and an old snapshot stays in place.
     final existingData = existing.data();
     final token = existingData?['shareToken'];
     if (existingData?['shareEnabled'] == true &&
         token is String &&
         token.isNotEmpty) {
-      await _writeShareDocument(
-        token,
-        property.id!,
-        property,
-        showContact: existingData?['shareShowContact'] == true,
-        merge: true,
-      );
+      try {
+        await _writeShareDocument(
+          token,
+          property.id!,
+          property,
+          showContact: existingData?['shareShowContact'] == true,
+          merge: true,
+        );
+      } catch (_) {
+        // The property is saved. The share sheet can refresh the link later.
+      }
     }
   }
 

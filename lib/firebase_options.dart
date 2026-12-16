@@ -32,6 +32,9 @@ class DefaultFirebaseOptions {
     messagingSenderId: '353372777164',
     projectId: 'estateflow-df9e9',
     storageBucket: 'estateflow-df9e9.firebasestorage.app',
+    // The web SDK opens the sign-in window on this host. Without it a Google
+    // sign-in fails with auth/auth-domain-config-required.
+    authDomain: 'estateflow-df9e9.firebaseapp.com',
   );
 
   static FirebaseOptions get currentPlatform {

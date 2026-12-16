@@ -6,6 +6,10 @@ const _symbolLight = 'assets/branding/estateflow_symbol.png';
 const _symbolDark = 'assets/branding/estateflow_symbol_dark.png';
 const _appIcon = 'assets/branding/estateflow_app_icon.png';
 
+/// The lockup assets are 880 x 238 px (ratio 3.697); reserving that height up
+/// front stops the page from jumping while the image decodes.
+double logoHeight(double width) => width / 3.697;
+
 /// Full EstateFlow lockup with the official tagline.
 class EstateFlowLogo extends StatelessWidget {
   const EstateFlowLogo({
@@ -20,13 +24,18 @@ class EstateFlowLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Image.asset(
-      dark ? _logoDark : _logoLight,
-      width: width,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
-      semanticLabel: semanticLabel,
-      errorBuilder: (context, error, stackTrace) => _LogoFallback(width: width),
+    return SizedBox(
+      height: logoHeight(width),
+      child: Image.asset(
+        dark ? _logoDark : _logoLight,
+        width: width,
+        height: logoHeight(width),
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        semanticLabel: semanticLabel,
+        errorBuilder: (context, error, stackTrace) =>
+            _LogoFallback(width: width),
+      ),
     );
   }
 }

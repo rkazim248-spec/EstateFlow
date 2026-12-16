@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/error_messages.dart';
 import '../../services/auth_service.dart';
@@ -186,14 +187,30 @@ class _SignupScreenState extends State<SignupScreen> {
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _signUpWithGoogle,
-                      icon: const GoogleLogo(size: 18),
+                      icon: Opacity(
+                        opacity: _busy ? 0.4 : 1,
+                        child: const GoogleLogo(size: 18),
+                      ),
                       label: const Text('Sign up with Google'),
                     ),
                     const SizedBox(height: 16),
                     Center(
-                      child: TextButton(
-                        onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                        child: const Text('Already have an account? Sign in'),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            'Already have an account?',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                          TextButton(
+                            onPressed: _busy ? null : () => context.go('/login'),
+                            child: const Text('Sign in'),
+                          ),
+                        ],
                       ),
                     ),
                   ],

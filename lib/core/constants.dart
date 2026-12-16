@@ -4,6 +4,7 @@
 /// canonical schema for the `properties` and `clients` tables.
 library;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' show Color;
 
 /// Property purpose: whether the listing is offered for rent or for sale.
@@ -122,8 +123,25 @@ class ShareConfig {
     defaultValue: 'https://estateflow-df9e9.web.app',
   );
 
+  /// The origin a share link must point at.
+  ///
+  /// On the web the running site is the right host, so a link made on
+  /// `localhost` opens locally and a link made on the real site opens there.
+  /// Other platforms use [publicBaseUrl].
+  static String get baseUrl {
+    if (kIsWeb) {
+      try {
+        final origin = Uri.base.origin;
+        if (origin.isNotEmpty && origin != 'null') return origin;
+      } catch (_) {
+        // A file:// or embedded view has no origin; fall back to the constant.
+      }
+    }
+    return publicBaseUrl;
+  }
+
   static String propertyUrl(String token) {
-    final base = publicBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    final base = baseUrl.replaceAll(RegExp(r'/+$'), '');
     return '$base/property/${Uri.encodeComponent(token)}';
   }
 }

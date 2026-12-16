@@ -1,18 +1,20 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import 'core/app_router.dart';
 import 'core/app_theme.dart';
 import 'core/settings_scope.dart';
+import 'core/url_strategy.dart';
 import 'firebase_options.dart';
-import 'screens/auth/login_screen.dart';
-import 'screens/home/home_shell.dart';
 import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
 import 'services/settings_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Clean URLs on web, for example /properties/abc123 instead of /#/properties.
+  configureUrlStrategy();
 
   final settings = SettingsController();
   await settings.load();
@@ -25,19 +27,19 @@ Future<void> main() async {
     return;
   }
 
-  runApp(EstateFlowApp(settings: settings, authService: AuthService()));
+  final authService = AuthService();
+  final auth = AuthNotifier(authService);
+  final router = createAppRouter(authService: authService, auth: auth);
+
+  runApp(EstateFlowApp(settings: settings, router: router));
 }
 
-/// Root widget: owns the theme and swaps between the auth and app shells.
+/// Root widget: owns the theme and the URL router.
 class EstateFlowApp extends StatelessWidget {
-  const EstateFlowApp({
-    super.key,
-    required this.settings,
-    required this.authService,
-  });
+  const EstateFlowApp({super.key, required this.settings, required this.router});
 
   final SettingsController settings;
-  final AuthService authService;
+  final GoRouter router;
 
   @override
   Widget build(BuildContext context) {
@@ -46,43 +48,16 @@ class EstateFlowApp extends StatelessWidget {
       child: AnimatedBuilder(
         animation: settings,
         builder: (context, _) {
-          return MaterialApp(
+          return MaterialApp.router(
             title: 'EstateFlow',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(settings.accentSeed),
             darkTheme: AppTheme.dark(settings.accentSeed),
             themeMode: settings.themeMode,
-            home: AuthGate(authService: authService),
+            routerConfig: router,
           );
         },
       ),
-    );
-  }
-}
-
-/// Chooses the login screen or the signed-in shell based on the auth state.
-class AuthGate extends StatelessWidget {
-  const AuthGate({super.key, required this.authService});
-
-  final AuthService authService;
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<User?>(
-      stream: authService.authStateChanges,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        final user = snapshot.data;
-        if (user == null) {
-          return LoginScreen(authService: authService);
-        }
-        return HomeShell(authService: authService);
-      },
     );
   }
 }
