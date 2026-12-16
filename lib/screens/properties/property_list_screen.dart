@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 
@@ -14,13 +15,16 @@ import '../../services/client_repository.dart';
 
 import '../../services/property_repository.dart';
 
-import '../../widgets/property_share_sheet.dart';
+
+
+import '../../services/property_sharing.dart';
+import '../../services/property_share_content.dart';
+
+import '../../widgets/social_share_dialog.dart';
 
 import '../../widgets/status_chip.dart';
 
-import 'property_detail_screen.dart';
-
-import 'property_form_screen.dart';
+import 'package:go_router/go_router.dart';
 
 
 
@@ -118,23 +122,13 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
 
 
-  Future<void> _openForm([Property? property]) async {
+  // Each page has its own URL, so a refresh or a direct link keeps working.
 
-    await Navigator.of(context).push(
+  void _openForm([Property? property]) {
 
-      MaterialPageRoute<void>(
+    final id = property?.id;
 
-        builder: (_) => PropertyFormScreen(
-
-          repository: _repository,
-
-          property: property,
-
-        ),
-
-      ),
-
-    );
+    context.push(id == null ? '/properties/new' : '/properties/$id/edit');
 
   }
 
@@ -142,30 +136,28 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
   void _openDetails(Property property) {
 
-    Navigator.of(context).push(
-
-      MaterialPageRoute<void>(
-
-        builder: (_) => PropertyDetailScreen(
-          property: property,
-          repository: _repository,
-        ),
-
-      ),
-
-    );
+    context.push('/properties/${property.id}');
 
   }
 
   Future<void> _showShare(Property property) {
 
-    return showPropertyShareSheet(
+    final agentName = property.brokerName.isNotEmpty
+        ? property.brokerName
+        : property.ownerName;
+    final agentPhone = property.brokerPhone.isNotEmpty
+        ? property.brokerPhone
+        : property.ownerPhone;
+
+    return showSocialShareSheet(
 
       context,
 
       property: property,
 
-      repository: _repository,
+      agentName: agentName,
+
+      agentPhone: agentPhone,
 
     );
 
@@ -268,7 +260,6 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
       builder: (context) => _MatchSheet(
         property: property,
         matches: matches,
-        repository: _repository,
       ),
 
     );
@@ -423,12 +414,10 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
                 if (snapshot.hasError) {
 
-                  return _ErrorState(
-
-                    message: 'Could not load properties.',
-
+                                    return _ErrorState(
+                    message: 'Could not load properties. Tap Retry.',
+                    detail: '${snapshot.error}',
                     onRetry: () => setState(() {}),
-
                   );
 
                 }
@@ -833,29 +822,38 @@ Future<void> _sharePropertyToClient(
   BuildContext context,
   Property property,
   Client client,
-  PropertyRepository repository,
 ) async {
+  final messenger = ScaffoldMessenger.of(context);
   try {
-    final link = await repository.ensureShareLink(property);
-    if (!context.mounted) return;
+    // Sends the full client-focused property sheet straight to the client's
+    // WhatsApp number. No public link is created.
+    final text = buildPropertyClientSheet(property);
+    final uri = whatsappUri(client.phone, text);
+    if (uri == null) {
+      // No usable number: copy the message so the user can paste it by hand.
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!context.mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('No valid phone number. The message was copied.'),
+        ),
+      );
+      return;
+    }
 
-    // Deliberately uses the public link instead of owner/broker phone numbers.
-    final text = [
-      property.name,
-      if (property.location.isNotEmpty) property.location,
-      property.priceLabel,
-      '',
-      link.url,
-    ].join('\n');
-
-    final phone = client.phone.replaceAll(RegExp(r'[^0-9]'), '');
-    final uri = phone.isNotEmpty
-        ? Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(text)}')
-        : Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!context.mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Could not open WhatsApp. The message was copied.'),
+        ),
+      );
+    }
   } catch (error) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(content: Text('Could not share the property: $error')),
       );
     }
@@ -867,7 +865,6 @@ class _MatchSheet extends StatelessWidget {
   const _MatchSheet({
     required this.property,
     required this.matches,
-    required this.repository,
   });
 
 
@@ -875,8 +872,6 @@ class _MatchSheet extends StatelessWidget {
   final Property property;
 
   final List<Client> matches;
-
-  final PropertyRepository repository;
 
 
 
@@ -998,7 +993,6 @@ class _MatchSheet extends StatelessWidget {
                               context,
                               property,
                               client,
-                              repository,
                             ),
                           ),
                           StatusChip(status: client.status),
@@ -1085,21 +1079,23 @@ class _PropertyFilterSheetState extends State<_PropertyFilterSheet> {
 
     return SafeArea(
 
-      child: Padding(
+      child: SingleChildScrollView(
 
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Padding(
 
-        child: Column(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
 
-          mainAxisSize: MainAxisSize.min,
+          child: Column(
 
-          crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
 
-          children: [
+            crossAxisAlignment: CrossAxisAlignment.start,
 
-            Text(
+            children: [
 
-              'Filter properties',
+              Text(
+
+                'Filter properties',
 
               style: theme.textTheme.titleLarge?.copyWith(
 
@@ -1201,11 +1197,13 @@ class _PropertyFilterSheetState extends State<_PropertyFilterSheet> {
 
           ],
 
+            ),
+
+          ),
+
         ),
 
-      ),
-
-    );
+      );
 
   }
 
@@ -1411,11 +1409,16 @@ class _EmptyState extends StatelessWidget {
 
 class _ErrorState extends StatelessWidget {
 
-  const _ErrorState({required this.message, required this.onRetry});
-
-
+    const _ErrorState({
+    required this.message,
+    required this.onRetry,
+    this.detail,
+  });
 
   final String message;
+
+  /// The raw reason, shown small so a support report can name it.
+  final String? detail;
 
   final VoidCallback onRetry;
 
@@ -1449,8 +1452,15 @@ class _ErrorState extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            Text(message, textAlign: TextAlign.center),
-
+                        Text(message, textAlign: TextAlign.center),
+            if (detail != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                detail!,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 12),
 
             OutlinedButton(onPressed: onRetry, child: const Text('Retry')),

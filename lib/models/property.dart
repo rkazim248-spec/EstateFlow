@@ -31,6 +31,7 @@ class Property {
     required this.price,
     required this.priceUnit,
     required this.location,
+    this.city = '',
     required this.status,
     required this.ownerName,
     required this.ownerPhone,
@@ -40,6 +41,10 @@ class Property {
     this.brokerPhone = '',
     this.description = '',
     this.bathrooms = '',
+    this.floorNumber = '',
+    this.condition = '',
+    this.furnishing = '',
+    this.features = '',
     this.imageUrl = '',
     this.shareEnabled = false,
     this.shareToken = '',
@@ -67,6 +72,7 @@ class Property {
   final double price;
   final String priceUnit;
   final String location;
+  final String city;
 
   /// Available, Sold, Rented or Not Available.
   final String status;
@@ -82,6 +88,11 @@ class Property {
 
   /// Optional bathroom count, stored as text to match bedroom/area fields.
   final String bathrooms;
+
+  final String floorNumber;
+  final String condition;
+  final String furnishing;
+  final String features;
 
   /// Optional external image URL. Firebase Storage is not required.
   final String imageUrl;
@@ -135,6 +146,7 @@ class Property {
       price: asDouble(data['price']),
       priceUnit: data['priceUnit'] as String? ?? '',
       location: data['location'] as String? ?? '',
+      city: data['city'] as String? ?? '',
       status: data['status'] as String? ?? '',
       ownerName: data['ownerName'] as String? ?? '',
       ownerPhone: data['ownerPhone'] as String? ?? '',
@@ -144,6 +156,10 @@ class Property {
       brokerPhone: data['brokerPhone'] as String? ?? '',
       description: data['description'] as String? ?? '',
       bathrooms: data['bathrooms'] as String? ?? '',
+      floorNumber: data['floorNumber'] as String? ?? '',
+      condition: data['condition'] as String? ?? '',
+      furnishing: data['furnishing'] as String? ?? '',
+      features: data['features'] as String? ?? '',
       imageUrl: data['imageUrl'] as String? ?? '',
       shareEnabled: data['shareEnabled'] == true,
       shareToken: data['shareToken'] as String? ?? '',
@@ -166,6 +182,7 @@ class Property {
     'price': price,
     'priceUnit': priceUnit,
     'location': location,
+    'city': city,
     'status': status,
     'ownerName': ownerName,
     'ownerPhone': ownerPhone,
@@ -175,6 +192,10 @@ class Property {
     'brokerPhone': brokerPhone,
     'description': description,
     'bathrooms': bathrooms,
+    'floorNumber': floorNumber,
+    'condition': condition,
+    'furnishing': furnishing,
+    'features': features,
     'imageUrl': imageUrl,
   };
 
@@ -190,6 +211,7 @@ class Property {
     double? price,
     String? priceUnit,
     String? location,
+    String? city,
     String? status,
     String? ownerName,
     String? ownerPhone,
@@ -199,6 +221,10 @@ class Property {
     String? brokerPhone,
     String? description,
     String? bathrooms,
+    String? floorNumber,
+    String? condition,
+    String? furnishing,
+    String? features,
     String? imageUrl,
     bool? shareEnabled,
     String? shareToken,
@@ -217,6 +243,7 @@ class Property {
       price: price ?? this.price,
       priceUnit: priceUnit ?? this.priceUnit,
       location: location ?? this.location,
+      city: city ?? this.city,
       status: status ?? this.status,
       ownerName: ownerName ?? this.ownerName,
       ownerPhone: ownerPhone ?? this.ownerPhone,
@@ -226,6 +253,10 @@ class Property {
       brokerPhone: brokerPhone ?? this.brokerPhone,
       description: description ?? this.description,
       bathrooms: bathrooms ?? this.bathrooms,
+      floorNumber: floorNumber ?? this.floorNumber,
+      condition: condition ?? this.condition,
+      furnishing: furnishing ?? this.furnishing,
+      features: features ?? this.features,
       imageUrl: imageUrl ?? this.imageUrl,
       shareEnabled: shareEnabled ?? this.shareEnabled,
       shareToken: shareToken ?? this.shareToken,

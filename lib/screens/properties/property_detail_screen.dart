@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../models/property.dart';
 import '../../services/property_repository.dart';
-import '../../widgets/property_share_sheet.dart';
+import '../../widgets/record_load_state.dart';
+import '../../widgets/social_share_dialog.dart';
 import '../../widgets/status_chip.dart';
 
 /// Read-only view of every field on a listing.
@@ -24,14 +26,24 @@ class PropertyDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Property details'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to properties',
+          onPressed: () => context.go('/properties'),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.share_outlined),
+            icon: const Icon(Icons.share_rounded),
             tooltip: 'Share',
-            onPressed: () => showPropertyShareSheet(
+            onPressed: () => showSocialShareSheet(
               context,
               property: property,
-              repository: repository ?? PropertyRepository(),
+              agentName: property.brokerName.isNotEmpty
+                  ? property.brokerName
+                  : property.ownerName,
+              agentPhone: property.brokerPhone.isNotEmpty
+                  ? property.brokerPhone
+                  : property.ownerPhone,
             ),
           ),
         ],
@@ -64,8 +76,10 @@ class PropertyDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
+                      Flexible(
+                        fit: FlexFit.loose,
                         child: Text(
                           property.name,
                           style: theme.textTheme.titleLarge?.copyWith(
@@ -73,6 +87,7 @@ class PropertyDetailScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       StatusChip(status: property.status),
                     ],
                   ),
@@ -97,6 +112,8 @@ class PropertyDetailScreen extends StatelessWidget {
                       _Tag(label: property.areaLabel),
                       if (property.location.isNotEmpty)
                         _Tag(label: property.location),
+                      if (property.city.isNotEmpty)
+                        _Tag(label: property.city),
                     ],
                   ),
                 ],
@@ -117,6 +134,8 @@ class PropertyDetailScreen extends StatelessWidget {
               _Row(label: 'Area', value: property.areaLabel),
               _Row(label: 'Price', value: property.priceLabel),
               _Row(label: 'Location', value: property.location),
+              if (property.city.isNotEmpty)
+                _Row(label: 'City', value: property.city),
               _Row(label: 'Status', value: property.status),
             ],
           ),
@@ -173,7 +192,6 @@ class PropertyDetailScreen extends StatelessWidget {
 
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.children});
-
   final String title;
   final List<Widget> children;
 
@@ -261,6 +279,67 @@ class _Tag extends StatelessWidget {
           color: scheme.onSurfaceVariant,
         ),
       ),
+    );
+  }
+}
+
+/// Detail page for `/properties/:id`.
+///
+/// It loads the listing from its id instead of taking a pushed object, so a
+/// refresh or a direct link shows the same page.
+class PropertyDetailPage extends StatefulWidget {
+  const PropertyDetailPage({
+    super.key,
+    required this.propertyId,
+    this.repository,
+  });
+
+  final String propertyId;
+  final PropertyRepository? repository;
+
+  @override
+  State<PropertyDetailPage> createState() => _PropertyDetailPageState();
+}
+
+class _PropertyDetailPageState extends State<PropertyDetailPage> {
+  late final PropertyRepository _repository =
+      widget.repository ?? PropertyRepository();
+  late final Stream<Property?> _property = _repository.watchById(
+    widget.propertyId,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<Property?>(
+      stream: _property,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const RecordLoadingScaffold(title: 'Property details');
+        }
+        if (snapshot.hasError) {
+          return RecordMissingScaffold(
+            title: 'Property details',
+            icon: Icons.cloud_off_outlined,
+            message: 'Could not load this property.',
+            backLabel: 'Back to properties',
+            onBack: () => context.go('/properties'),
+          );
+        }
+        final property = snapshot.data;
+        if (property == null) {
+          return RecordMissingScaffold(
+            title: 'Property details',
+            message:
+                'This property was not found. It may have been deleted, or the link may be wrong.',
+            backLabel: 'Back to properties',
+            onBack: () => context.go('/properties'),
+          );
+        }
+        return PropertyDetailScreen(
+          property: property,
+          repository: _repository,
+        );
+      },
     );
   }
 }

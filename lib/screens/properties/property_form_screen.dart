@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/constants.dart';
 import '../../models/property.dart';
 import '../../services/property_repository.dart';
+import '../../widgets/record_load_state.dart';
 
 /// Create or edit a property listing.
 class PropertyFormScreen extends StatefulWidget {
@@ -11,10 +13,15 @@ class PropertyFormScreen extends StatefulWidget {
     super.key,
     required this.repository,
     this.property,
+    this.onClose,
   });
 
   final PropertyRepository repository;
   final Property? property;
+
+  /// Called instead of popping when the router owns the page, because a page
+  /// opened from a direct link has nothing below it.
+  final VoidCallback? onClose;
 
   @override
   State<PropertyFormScreen> createState() => _PropertyFormScreenState();
@@ -28,6 +35,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   final _areaController = TextEditingController();
   final _priceController = TextEditingController();
   final _locationController = TextEditingController();
+  final _cityController = TextEditingController();
   final _ownerNameController = TextEditingController();
   final _ownerPhoneController = TextEditingController();
   final _ownerConditionController = TextEditingController();
@@ -35,6 +43,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   final _brokerPhoneController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _bathroomsController = TextEditingController();
+  final _floorNumberController = TextEditingController();
+  final _conditionController = TextEditingController();
+  final _furnishingController = TextEditingController();
+  final _featuresController = TextEditingController();
   final _imageUrlController = TextEditingController();
 
   late String _purpose = PropertyPurpose.rent;
@@ -51,6 +63,15 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
 
   bool get _isCustomBedrooms => _bedrooms == Bedrooms.custom;
 
+  void _close() {
+    final onClose = widget.onClose;
+    if (onClose != null) {
+      onClose();
+      return;
+    }
+    Navigator.of(context).pop();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +87,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
         ? ''
         : property.price.toStringAsFixed(0);
     _locationController.text = property.location;
+    _cityController.text = property.city;
     _ownerNameController.text = property.ownerName;
     _ownerPhoneController.text = property.ownerPhone;
     _ownerConditionController.text = property.ownerCondition;
@@ -73,6 +95,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     _brokerPhoneController.text = property.brokerPhone;
     _descriptionController.text = property.description;
     _bathroomsController.text = property.bathrooms;
+    _floorNumberController.text = property.floorNumber;
+    _conditionController.text = property.condition;
+    _furnishingController.text = property.furnishing;
+    _featuresController.text = property.features;
     _imageUrlController.text = property.imageUrl;
 
     _purpose = property.purpose.isEmpty
@@ -101,6 +127,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     _areaController.dispose();
     _priceController.dispose();
     _locationController.dispose();
+    _cityController.dispose();
     _ownerNameController.dispose();
     _ownerPhoneController.dispose();
     _ownerConditionController.dispose();
@@ -108,6 +135,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     _brokerPhoneController.dispose();
     _descriptionController.dispose();
     _bathroomsController.dispose();
+    _floorNumberController.dispose();
+    _conditionController.dispose();
+    _furnishingController.dispose();
+    _featuresController.dispose();
     _imageUrlController.dispose();
     super.dispose();
   }
@@ -139,6 +170,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       price: double.tryParse(_priceController.text.trim()) ?? 0,
       priceUnit: _priceUnit,
       location: _locationController.text.trim(),
+      city: _cityController.text.trim(),
       status: _status,
       ownerName: _ownerNameController.text.trim(),
       ownerPhone: _ownerPhoneController.text.trim(),
@@ -147,6 +179,10 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       brokerPhone: _brokerPhoneController.text.trim(),
       description: _descriptionController.text.trim(),
       bathrooms: _bathroomsController.text.trim(),
+      floorNumber: _floorNumberController.text.trim(),
+      condition: _conditionController.text.trim(),
+      furnishing: _furnishingController.text.trim(),
+      features: _featuresController.text.trim(),
       imageUrl: _imageUrlController.text.trim(),
       shareEnabled: widget.property?.shareEnabled ?? false,
       shareToken: widget.property?.shareToken ?? '',
@@ -158,7 +194,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
       await widget.repository.save(property);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
-      Navigator.of(context).pop();
+      _close();
       messenger.showSnackBar(
         SnackBar(
           content: Text(_isEditing ? 'Property updated' : 'Property added'),
@@ -370,15 +406,35 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            TextFormField(
-              controller: _locationController,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Location',
-                prefixIcon: Icon(Icons.location_on_outlined),
-              ),
-              validator: (value) =>
-                  (value?.trim().isEmpty ?? true) ? 'Enter the location' : null,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _locationController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Location',
+                      prefixIcon: Icon(Icons.location_on_outlined),
+                    ),
+                    validator: (value) =>
+                        (value?.trim().isEmpty ?? true)
+                            ? 'Enter the location'
+                            : null,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    controller: _cityController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'City',
+                      prefixIcon: Icon(Icons.public_outlined),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
@@ -479,6 +535,38 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             ),
             const SizedBox(height: 16),
             TextFormField(
+              controller: _floorNumberController,
+              decoration: const InputDecoration(
+                labelText: 'Floor number (optional)',
+                prefixIcon: Icon(Icons.layers_outlined),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _conditionController,
+              decoration: const InputDecoration(
+                labelText: 'Property condition (optional)',
+                prefixIcon: Icon(Icons.construction_outlined),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _furnishingController,
+              decoration: const InputDecoration(
+                labelText: 'Furnishing status (optional)',
+                prefixIcon: Icon(Icons.chair_outlined),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _featuresController,
+              decoration: const InputDecoration(
+                labelText: 'Additional features (optional)',
+                prefixIcon: Icon(Icons.list_alt_outlined),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
               controller: _imageUrlController,
               keyboardType: TextInputType.url,
               decoration: const InputDecoration(
@@ -522,7 +610,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
             ),
             const SizedBox(height: 12),
             OutlinedButton(
-              onPressed: _busy ? null : () => Navigator.of(context).pop(),
+              onPressed: _busy ? null : _close,
               child: const Text('Cancel'),
             ),
           ],
@@ -549,6 +637,72 @@ class _SectionLabel extends StatelessWidget {
           color: theme.colorScheme.primary,
         ),
       ),
+    );
+  }
+}
+
+/// Form page for `/properties/new` and `/properties/:id/edit`.
+///
+/// The edit route loads the listing from its id, so the form also works after
+/// a refresh or from a direct link.
+class PropertyFormPage extends StatefulWidget {
+  const PropertyFormPage({super.key, this.propertyId, this.repository});
+
+  /// Null creates a new listing.
+  final String? propertyId;
+  final PropertyRepository? repository;
+
+  @override
+  State<PropertyFormPage> createState() => _PropertyFormPageState();
+}
+
+class _PropertyFormPageState extends State<PropertyFormPage> {
+  late final PropertyRepository _repository =
+      widget.repository ?? PropertyRepository();
+  late final Stream<Property?>? _property = widget.propertyId == null
+      ? null
+      : _repository.watchById(widget.propertyId!);
+
+  void _close() => context.go('/properties');
+
+  @override
+  Widget build(BuildContext context) {
+    final stream = _property;
+    if (stream == null) {
+      return PropertyFormScreen(repository: _repository, onClose: _close);
+    }
+
+    return StreamBuilder<Property?>(
+      stream: stream,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const RecordLoadingScaffold(title: 'Edit property');
+        }
+        if (snapshot.hasError) {
+          return RecordMissingScaffold(
+            title: 'Edit property',
+            icon: Icons.cloud_off_outlined,
+            message: 'Could not load this property.',
+            backLabel: 'Back to properties',
+            onBack: _close,
+          );
+        }
+        final property = snapshot.data;
+        if (property == null) {
+          return RecordMissingScaffold(
+            title: 'Edit property',
+            message:
+                'This property was not found. It may have been deleted, or the link may be wrong.',
+            backLabel: 'Back to properties',
+            onBack: _close,
+          );
+        }
+        return PropertyFormScreen(
+          repository: _repository,
+          property: property,
+          onClose: _close,
+        );
+      },
     );
   }
 }
