@@ -164,6 +164,28 @@ void main() {
       final msg = buildPropertyClientSheet(p);
       expect(msg, contains('📍 *Location:* Lahore'));
     });
+
+    test('SMS variant uses the same combined location', () {
+      final p = _property(city: 'Karachi');
+      final msg = buildPropertySmsSheet(p);
+      expect(msg, contains('Location: Soldier Bazaar, Karachi'));
+    });
+  });
+
+  group('buildPropertySmsSheet', () {
+    test('produces a compact variant without emojis or separators', () {
+      final p = _property();
+      final msg = buildPropertySmsSheet(p);
+      expect(msg, contains('PROPERTY: ML Tower'));
+      expect(msg, contains('Location: Soldier Bazaar'));
+      expect(msg, contains('Type: Apartment | For Sale'));
+      expect(msg, contains('Demand: PKR 20,000,000 Crore'));
+      expect(msg, contains('Bedrooms: 2 Bed D/D'));
+      expect(msg, contains('Contact: Muhammad Ali 03343668598'));
+      expect(msg, isNot(contains('🏡')));
+      expect(msg, isNot(contains('━')));
+      expect(msg.length, lessThan(400));
+    });
   });
 }
 

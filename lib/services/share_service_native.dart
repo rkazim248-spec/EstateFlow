@@ -17,7 +17,7 @@ class ShareService {
   /// Shares a property through the operating-system share sheet.
   ///
   /// Text and, when available, the property's image are handed to the OS
-  /// so the user can pick WhatsApp or another installed app.
+  /// so the user can pick WhatsApp, Telegram, Email, the SMS app, etc.
   /// The image is downloaded to the app's temporary directory (and cleaned
   /// up afterwards) so no fake or placeholder image is ever shared.
   static Future<ShareResult> shareProperty(
