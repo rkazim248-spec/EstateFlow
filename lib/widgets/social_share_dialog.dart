@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart' show ShareResultStatus;
 import 'package:url_launcher/url_launcher.dart';
 
-import '../core/constants.dart';
 import '../models/client.dart';
 import '../models/property.dart';
 import '../services/property_share_content.dart';
@@ -31,12 +30,6 @@ class _Platform {
 
 const List<_Platform> _platforms = [
   _Platform(id: 'whatsapp', name: 'WhatsApp', icon: Icons.chat_bubble_rounded, color: Color(0xFF25D366), label: 'Send message'),
-  _Platform(id: 'facebook', name: 'Facebook', icon: Icons.facebook, color: Color(0xFF1877F2), label: 'Share post'),
-  _Platform(id: 'instagram', name: 'Instagram', icon: Icons.photo_camera_rounded, color: Color(0xFFE1306C), label: 'Share to feed'),
-  _Platform(id: 'messenger', name: 'Messenger', icon: Icons.message_rounded, color: Color(0xFF0084FF), label: 'Send message'),
-  _Platform(id: 'telegram', name: 'Telegram', icon: Icons.send_rounded, color: Color(0xFF0088CC), label: 'Send message'),
-  _Platform(id: 'email', name: 'Email', icon: Icons.email_rounded, color: Color(0xFFEA4335), label: 'Compose email'),
-  _Platform(id: 'sms', name: 'SMS', icon: Icons.sms_rounded, color: Color(0xFFFF6B00), label: 'Send text'),
   _Platform(id: 'copy', name: 'Copy Details', icon: Icons.copy_rounded, color: Color(0xFF5F6368), label: 'Copy to clipboard'),
 ];
 
@@ -78,11 +71,6 @@ Future<void> showClientSocialShare(
 /// so the dialog preview and every platform render identical text.
 String _propertyMessage(Property p, {String? agentName, String? agentPhone}) {
   return buildPropertyClientSheet(p, agentName: agentName, agentPhone: agentPhone);
-}
-
-/// Concise SMS variant (no emojis, no separators).
-String _propertySmsMessage(Property p, {String? agentName, String? agentPhone}) {
-  return buildPropertySmsSheet(p, agentName: agentName, agentPhone: agentPhone);
 }
 
 String _clientMessage(Client c) {
@@ -131,7 +119,6 @@ Future<void> _launchPlatform(
   String platformId,
   String message,
   String subject, {
-  String? smsMessage,
   Property? property,
   String? agentName,
   String? agentPhone,
@@ -148,10 +135,6 @@ Future<void> _launchPlatform(
     info('Could not open $platform. Details copied — open it manually and paste.');
   }
 
-  // SMS uses its own concise variant.
-  final effectiveMessage =
-      platformId == 'sms' ? (smsMessage ?? message) : message;
-
   /// Native OS share sheet (text + image). Returns true when the sheet was
   /// actually presented.
   Future<bool> shareNative() async {
@@ -161,7 +144,7 @@ Future<void> _launchPlatform(
         property,
         agentName: agentName,
         agentPhone: agentPhone,
-        message: effectiveMessage,
+        message: message,
       );
       // Only report success when the user actually chose an app.
       return result.status == ShareResultStatus.success;
@@ -181,141 +164,24 @@ Future<void> _launchPlatform(
       }
       // Web / native fallback: native scheme, then universal wa.me composer.
       final native = Uri.parse(
-        'whatsapp://send?text=${Uri.encodeComponent(effectiveMessage)}',
+        'whatsapp://send?text=${Uri.encodeComponent(message)}',
       );
       final web = Uri.parse(
-        'https://wa.me/?text=${Uri.encodeComponent(effectiveMessage)}',
+        'https://wa.me/?text=${Uri.encodeComponent(message)}',
       );
       var launched = await _open(native);
       if (!launched) launched = await _open(web);
       if (launched) {
-        unawaited(Clipboard.setData(ClipboardData(text: effectiveMessage)));
+        unawaited(Clipboard.setData(ClipboardData(text: message)));
         info('WhatsApp opened — select a recipient to send. '
             'The message is also on your clipboard.');
       } else {
         await copyAndNote('WhatsApp');
       }
 
-    case 'facebook':
-      // Facebook's official web sharer requires a URL (it does not accept
-      // prefilled post text). On native we prefer the OS share sheet, which
-      // hands Facebook the property image + details; on web we hand the
-      // sharer the best real URL we have.
-      if (!kIsWeb) {
-        if (await shareNative()) {
-          info('Share sheet opened — choose Facebook to post.');
-          return;
-        }
-      }
-      String shareable;
-      if (property != null &&
-          property.shareEnabled &&
-          property.shareToken.isNotEmpty) {
-        shareable = ShareConfig.propertyUrl(property.shareToken);
-      } else {
-        shareable =
-            (property?.imageUrl.isNotEmpty ?? false) ? property!.imageUrl : subject;
-      }
-      final uri = Uri.parse(
-        'https://www.facebook.com/sharer/sharer.php?u='
-        '${Uri.encodeComponent(shareable)}',
-      );
-      if (await _open(uri)) {
-        info('Facebook opened — add a note and post. '
-            'The property details are on your clipboard for pasting.');
-      } else {
-        await copyAndNote('Facebook');
-      }
-
-    case 'instagram':
-      // Instagram has no programmatic feed-composer URL. On native, the OS
-      // share sheet (with the property image) is the only supported way to
-      // hand the content to Instagram; on web we fall back to copying the
-      // details and opening the site so the user can save the image.
-      if (!kIsWeb) {
-        if (await shareNative()) {
-          info('Share sheet opened — choose Instagram to post.');
-          return;
-        }
-      }
-      unawaited(Clipboard.setData(ClipboardData(text: effectiveMessage)));
-      if (await _open(Uri.parse('https://www.instagram.com/'))) {
-        info('Details copied. Instagram is open — save the image and paste.');
-      } else {
-        await copyAndNote('Instagram');
-      }
-
-    case 'messenger':
-      // Messenger: prefer the OS share sheet on native (handles text + image
-      // and the actual Messenger app); on web open the official composer.
-      if (!kIsWeb) {
-        if (await shareNative()) {
-          info('Share sheet opened — choose Messenger and a contact.');
-          return;
-        }
-      }
-      final uri = Uri.parse(
-        'https://www.messenger.com/t?text=${Uri.encodeComponent(effectiveMessage)}',
-      );
-      if (await _open(uri)) {
-        info('Messenger opened — select a contact to send.');
-      } else {
-        await copyAndNote('Messenger');
-      }
-
-    case 'telegram':
-      // Telegram: official web share URL (works on desktop/mobile web).
-      // On native the OS share sheet reaches the Telegram app with the
-      // property image attached.
-      if (!kIsWeb) {
-        if (await shareNative()) {
-          info('Share sheet opened — choose Telegram and a chat.');
-          return;
-        }
-      }
-      final uri = Uri.parse(
-        'https://t.me/share/url?text=${Uri.encodeComponent(effectiveMessage)}',
-      );
-      if (await _open(uri)) {
-        info('Telegram opened — select a chat to send.');
-      } else {
-        await copyAndNote('Telegram');
-      }
-
-    case 'email':
-      // Native: the OS share sheet's Mail option attaches the image and
-      // prefills subject + body. Fallback / web: mailto: with body only
-      // (mailto: cannot carry image attachments — the image is available
-      // via the share sheet or by opening the URL directly).
-      if (!kIsWeb) {
-        if (await shareNative()) {
-          info('Share sheet opened — choose Mail to send with the image attached.');
-          return;
-        }
-      }
-      final uri = Uri.parse(
-        'mailto:?subject=${Uri.encodeComponent(subject)}'
-        '&body=${Uri.encodeComponent(effectiveMessage)}',
-      );
-      if (await _open(uri)) {
-        info('Email draft opened — review and send.');
-      } else {
-        await copyAndNote('Email');
-      }
-
-    case 'sms':
-      // SMS: native scheme on mobile; web has no SMS handler, so we copy
-      // the concise variant and explain.
-      final uri = Uri.parse('sms:?body=${Uri.encodeComponent(effectiveMessage)}');
-      if (await _open(uri)) {
-        info('Messaging app opened with the details prefilled.');
-      } else {
-        await copyAndNote('SMS');
-      }
-
     case 'copy':
       try {
-        await Clipboard.setData(ClipboardData(text: effectiveMessage));
+        await Clipboard.setData(ClipboardData(text: message));
         info('Property details copied to clipboard.');
       } catch (_) {
         info('Clipboard is unavailable in this environment.');
@@ -411,11 +277,6 @@ class SocialShareDialog extends StatelessWidget {
                       p.id,
                       msg,
                       'Property Details – ${property.name}',
-                      smsMessage: _propertySmsMessage(
-                        property,
-                        agentName: agentName,
-                        agentPhone: agentPhone,
-                      ),
                       property: property,
                       agentName: agentName,
                       agentPhone: agentPhone,
@@ -625,13 +486,9 @@ class _ClientShareDialog extends StatelessWidget {
     final scheme = theme.colorScheme;
     final msg = _clientMessage(client);
 
-    // Client-specific platforms: no SMS needed, no property-specific fields.
+    // Client-specific platforms: only WhatsApp and Copy Details.
     const clientPlatforms = [
       _Platform(id: 'whatsapp', name: 'WhatsApp', icon: Icons.chat_bubble_rounded, color: Color(0xFF25D366), label: 'Send message'),
-      _Platform(id: 'facebook', name: 'Facebook', icon: Icons.facebook, color: Color(0xFF1877F2), label: 'Share post'),
-      _Platform(id: 'messenger', name: 'Messenger', icon: Icons.message_rounded, color: Color(0xFF0084FF), label: 'Send message'),
-      _Platform(id: 'telegram', name: 'Telegram', icon: Icons.send_rounded, color: Color(0xFF0088CC), label: 'Send message'),
-      _Platform(id: 'email', name: 'Email', icon: Icons.email_rounded, color: Color(0xFFEA4335), label: 'Compose email'),
       _Platform(id: 'copy', name: 'Copy Details', icon: Icons.copy_rounded, color: Color(0xFF5F6368), label: 'Copy to clipboard'),
     ];
 

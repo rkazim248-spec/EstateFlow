@@ -18,8 +18,8 @@ String _locationLine(Property p) {
   return location;
 }
 
-/// Full client-focused property sheet (WhatsApp / Email / Messenger /
-/// Telegram / native share sheet).
+/// Full client-focused property sheet (WhatsApp / Copy Details /
+/// native share sheet).
 String buildPropertyClientSheet(
   Property p, {
   String? agentName,
@@ -76,32 +76,4 @@ String buildPropertyClientSheet(
     '*Shared via EstateFlow*',
   ];
   return lines.join('\n');
-}
-
-/// Concise SMS variant (no emojis, no separators) that fits one or two
-/// SMS segments.
-String buildPropertySmsSheet(
-  Property p, {
-  String? agentName,
-  String? agentPhone,
-}) {
-  final purposeLabel = p.purpose == 'Sell' ? 'For Sale' : 'For Rent';
-  final priceLine =
-      p.price == 0 ? '' : 'PKR ${formatAmount(p.price)} ${p.priceUnit}';
-  final contactName = p.ownerName.isNotEmpty ? p.ownerName : (agentName ?? '');
-  final contactPhone =
-      p.ownerPhone.isNotEmpty ? p.ownerPhone : (agentPhone ?? '');
-
-  final parts = <String>[
-    'PROPERTY: ${p.name.isNotEmpty ? p.name : 'Listing'}',
-    'Location: ${_locationLine(p)}',
-    'Type: ${p.type} | $purposeLabel',
-    if (priceLine.isNotEmpty) 'Demand: $priceLine',
-    if (p.resolvedBedrooms.isNotEmpty) 'Bedrooms: ${p.resolvedBedrooms}',
-    if (p.area > 0) 'Area: ${p.areaLabel}',
-    if (p.status.isNotEmpty) 'Status: ${p.status}',
-    if (contactPhone.isNotEmpty)
-      'Contact: ${contactName.isNotEmpty ? '$contactName ' : ''}$contactPhone',
-  ];
-  return parts.where((s) => s.isNotEmpty).join('\n');
 }
