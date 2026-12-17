@@ -46,13 +46,21 @@ class AuthService {
     );
   }
 
-  Future<UserCredential> signInWithGoogle() async {
-    // The Google Identity Services plugin cannot start a sign-in flow on the
-    // web; `authenticate` throws there. On the web, Firebase opens the Google
-    // window itself, so the account picker and the token work the same way as
-    // in the Firebase console examples.
+  /// Signs in with Google.
+  ///
+  /// Web: uses a full-page **redirect** instead of a popup. The popup that
+  /// Firebase opens for `signInWithPopup` runs Google's sign-in inside an
+  /// iframe, and that iframe can fail its own connectivity check and render
+  /// Google's "Offline" sign-in page even when the browser is online. A
+  /// top-level redirect uses the real, connected tab, so it is reliable. The
+  /// returned session is completed on app start by `getRedirectResult()`
+  /// (see `main.dart`).
+  ///
+  /// Mobile/desktop: uses the native Google Sign-In flow.
+  Future<void> signInWithGoogle() async {
     if (kIsWeb) {
-      return _firebaseAuth.signInWithPopup(GoogleAuthProvider());
+      await _firebaseAuth.signInWithRedirect(GoogleAuthProvider());
+      return;
     }
 
     try {
@@ -74,7 +82,7 @@ class AuthService {
       );
     }
     final credential = GoogleAuthProvider.credential(idToken: idToken);
-    return _firebaseAuth.signInWithCredential(credential);
+    await _firebaseAuth.signInWithCredential(credential);
   }
 
   Future<void> signOut() async {

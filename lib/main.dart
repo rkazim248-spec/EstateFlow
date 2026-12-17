@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,6 +23,17 @@ Future<void> main() async {
 
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    // Complete a Google sign-in that was started on the web via
+    // `signInWithRedirect` (the browser returns here after Google). A
+    // cancelled or not-applicable result is harmless, so only a Firebase
+    // *initialisation* failure below should stop startup.
+    if (kIsWeb) {
+      try {
+        await FirebaseAuth.instance.getRedirectResult();
+      } catch (_) {
+        // No pending redirect, or the user cancelled it — ignore.
+      }
+    }
     configureFirestore();
   } catch (error) {
     runApp(_StartupFailureApp(error: error));
