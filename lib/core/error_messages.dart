@@ -22,6 +22,14 @@ String friendlyAuthError(Object error) {
   if (message.contains('too many requests') || message.contains('rate limit')) {
     return 'Too many attempts. Wait a moment and try again.';
   }
+  if (message.contains('web:offline') ||
+      message.contains('unreachable') ||
+      message.contains('network unavailable')) {
+    return 'Could not reach the sign-in servers (auth/web:offline). '
+        'Check that an ad-blocker, VPN or firewall is not blocking '
+        'firebaseapp.com or googleapis.com, then hard-refresh this page '
+        '(Ctrl+Shift+R) and try again.';
+  }
   if (message.contains('network') || message.contains('connection')) {
     return 'Network unavailable. Check your connection and try again.';
   }

@@ -87,7 +87,9 @@ class AuthService {
 
   Future<void> signOut() async {
     try {
-      await _google.signOut();
+      if (!kIsWeb) {
+        await _google.signOut();
+      }
     } catch (_) {
       // The Google session may never have been started; ignore.
     }
