@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/app_router.dart';
 import 'core/app_theme.dart';
+import 'core/error_messages.dart';
 import 'core/settings_scope.dart';
 import 'core/url_strategy.dart';
 import 'firebase_options.dart';
@@ -23,15 +24,16 @@ Future<void> main() async {
 
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    // Complete a Google sign-in that was started on the web via
-    // `signInWithRedirect` (the browser returns here after Google). A
-    // cancelled or not-applicable result is harmless, so only a Firebase
-    // *initialisation* failure below should stop startup.
+    // A failed Google sign-in redirect (web) is reported on the login screen
+    // instead of stopping startup; a cancelled redirect simply resolves null.
     if (kIsWeb) {
       try {
         await FirebaseAuth.instance.getRedirectResult();
-      } catch (_) {
-        // No pending redirect, or the user cancelled it — ignore.
+      } on FirebaseAuthException catch (error) {
+        // A user cancellation is not a failure worth reporting.
+        if (error.code != 'redirect-cancel') {
+          AuthService.setPendingWebSignInError(friendlyAuthError(error));
+        }
       }
     }
     configureFirestore();

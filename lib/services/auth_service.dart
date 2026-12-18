@@ -15,6 +15,28 @@ class AuthService {
   /// been initialised, and so tests can inject a fake.
   FirebaseAuth get _firebaseAuth => _auth ?? FirebaseAuth.instance;
 
+  /// A web sign-in error that was caught at startup (after the browser
+  /// returned from Google's redirect) and has not yet been shown to the user.
+  ///
+  /// On web, `getRedirectResult()` in `main.dart` catches this so a failed
+  /// redirect does not block startup; the first auth screen reads it via
+  /// [consumePendingWebSignInError] and shows the friendly message.
+  static String? _pendingWebSignInError;
+
+  /// Returns the pending web sign-in error message, clearing it.
+  ///
+  /// Returns null when there is nothing to report.
+  static String? consumePendingWebSignInError() {
+    final message = _pendingWebSignInError;
+    _pendingWebSignInError = null;
+    return message;
+  }
+
+  /// Records a web sign-in error for the auth screens to surface.
+  static void setPendingWebSignInError(String message) {
+    _pendingWebSignInError = message;
+  }
+
   GoogleSignIn get _google => _googleSignIn ?? GoogleSignIn.instance;
 
   /// `GoogleSignIn.initialize` must run exactly once per process.

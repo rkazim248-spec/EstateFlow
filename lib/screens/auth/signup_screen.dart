@@ -27,6 +27,19 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _busy = false;
 
   @override
+  void initState() {
+    super.initState();
+    // A failed Google sign-in redirect (web) is reported at startup; show it
+    // so the user knows why sign-in did not complete.
+    final pending = AuthService.consumePendingWebSignInError();
+    if (pending != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showError(pending);
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
