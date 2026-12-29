@@ -45,8 +45,13 @@ String friendlyAuthError(Object error) {
   if (message.contains('auth-domain-config')) {
     return 'Google sign-in is not configured for the web. Set authDomain in firebase_options.dart.';
   }
-  if (message.contains('disabled')) {
-    return 'This account has been disabled.';
+  if (message.contains('google-sign-in-unavailable') ||
+      message.contains('missingplugin') ||
+      message.contains('google sign-in is not available')) {
+    return 'Google Sign-In is not available on this platform. Please use email/password instead.';
+  }
+  if (message.contains('google-sign-in-failed')) {
+    return 'Google sign-in failed. Please try again or use email/password instead.';
   }
   if (message.contains('requires recent login')) {
     return 'Please sign in again to complete this action.';

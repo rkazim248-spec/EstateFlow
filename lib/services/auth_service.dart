@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../core/constants.dart';
@@ -87,24 +88,29 @@ class AuthService {
 
     try {
       await _ensureGoogleInitialized();
+      final account = await _google.authenticate(
+        scopeHint: const ['email', 'profile'],
+      );
+      final idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw FirebaseAuthException(
+          code: 'missing-id-token',
+          message: 'Google sign-in did not return an ID token.',
+        );
+      }
+      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      await _firebaseAuth.signInWithCredential(credential);
+    } on MissingPluginException {
+      throw FirebaseAuthException(
+        code: 'google-sign-in-unavailable',
+        message: 'Google Sign-In is not available on this platform. Use email/password sign-in instead.',
+      );
     } catch (e) {
       throw FirebaseAuthException(
-        code: 'google-play-services-unavailable',
-        message: 'Google Play Services is not available on this device. Use email/password sign-in instead.',
+        code: 'google-sign-in-failed',
+        message: 'Google sign-in failed. Use email/password sign-in instead.',
       );
     }
-    final account = await _google.authenticate(
-      scopeHint: const ['email', 'profile'],
-    );
-    final idToken = account.authentication.idToken;
-    if (idToken == null) {
-      throw FirebaseAuthException(
-        code: 'missing-id-token',
-        message: 'Google sign-in did not return an ID token.',
-      );
-    }
-    final credential = GoogleAuthProvider.credential(idToken: idToken);
-    await _firebaseAuth.signInWithCredential(credential);
   }
 
   Future<void> signOut() async {

@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "C:\\Users\\HP\\OneDrive\\Desktop\\EstateFlow\\estateflow\\logs\\.d01ef4dcbdb6549ba1be7cfa29a7e1ed2cf03fd4-audit.json",
+    "files": [
+        {
+            "date": 1796842430061,
+            "name": "C:\\Users\\HP\\OneDrive\\Desktop\\EstateFlow\\estateflow\\logs\\mcp-puppeteer-2026-12-09.log",
+            "hash": "c7dd4fb9164948f048c8150ab34d24f12e491714b3e6fc4e16e37ba3274cf842"
+        }
+    ],
+    "hashType": "sha256"
+}
