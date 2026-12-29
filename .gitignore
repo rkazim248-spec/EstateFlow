@@ -44,6 +44,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Gradle caches (never commit / let OneDrive sync these — they corrupt builds)
+/.gradle/
+/android/.gradle/
+/local.properties
+
 # Widget Preview related
 .widget_preview/
 
