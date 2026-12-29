@@ -49,6 +49,11 @@ app.*.map.json
 /android/.gradle/
 /local.properties
 
+# Local dev/scratch files
+/logs/
+/serve_web.js
+/appwrite.config.json
+
 # Widget Preview related
 .widget_preview/
 
